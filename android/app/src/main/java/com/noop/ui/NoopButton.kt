@@ -1,5 +1,12 @@
 package com.noop.ui
 
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.PaddingValues
 import com.noop.R
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -67,14 +74,14 @@ enum class NoopButtonKind {
 private object NoopButtonMetrics {
     /** Standard control height (48). */
     val height = 48.dp
-    /** Corner radius (14) — softer than a card, not a pill. */
-    val cornerRadius = 14.dp
+    /** Corner radius, the REX control radius (12). */
+    val cornerRadius = Metrics.cornerSm
     /** Horizontal label inset. */
     val hPadding = 18.dp
     /** Spacing between a leading icon and the label. */
     val iconSpacing = 8.dp
     /** Apple's minimum touch target. */
-    val minHitTarget = 44.dp
+    val minHitTarget = Metrics.touchTarget
     /** Pressed scale (subtle 0.97). Reduce Motion collapses this to 1 (dim only). */
     const val pressedScale = 0.97f
     /** Pressed dim — a slight opacity drop, applied in BOTH motion modes. */
@@ -83,16 +90,6 @@ private object NoopButtonMetrics {
     const val disabledOpacity = 0.4f
 }
 
-// MARK: - Design-reset accent (WHOOP blue) — pinned to the iOS values, never gold
-
-/** The reset accent blue (iOS `StrandPalette.accent`: #234F9E light / #60A0E0 dark). */
-private val noopAccentBlue: Color
-    @Composable get() = if (Palette.isLight) Color(0xFF234F9E) else Color(0xFF60A0E0)
-
-/** Crisp white label/icon on accent + critical fills (iOS `goldDeepText` = #FFFFFF post-reset). */
-private val noopOnFill: Color = Color(0xFFFFFFFF)
-
-/** Resolves a [NoopButtonKind] to its concrete fill / label / border tokens. */
 private data class NoopButtonAppearance(
     val fill: Color?,     // null = no fill (tertiary)
     val label: Color,
@@ -102,16 +99,16 @@ private data class NoopButtonAppearance(
 @Composable
 private fun appearanceFor(kind: NoopButtonKind): NoopButtonAppearance = when (kind) {
     NoopButtonKind.Primary -> NoopButtonAppearance(
-        fill = noopAccentBlue, label = noopOnFill, border = null,
+        fill = Palette.accent, label = Palette.onAccent, border = null,
     )
     NoopButtonKind.Secondary -> NoopButtonAppearance(
-        fill = Palette.surfaceRaised, label = Palette.textPrimary, border = Palette.hairline,
+        fill = null, label = Palette.textPrimary, border = Palette.hairlineStrong,
     )
     NoopButtonKind.Tertiary -> NoopButtonAppearance(
-        fill = null, label = noopAccentBlue, border = null,
+        fill = null, label = Palette.accent, border = null,
     )
     NoopButtonKind.Destructive -> NoopButtonAppearance(
-        fill = Palette.statusCritical, label = noopOnFill, border = null,
+        fill = null, label = Palette.statusCritical, border = Palette.statusCritical,
     )
 }
 
@@ -123,7 +120,7 @@ private fun appearanceFor(kind: NoopButtonKind): NoopButtonAppearance = when (ki
  * Reduce-Motion aware. Mirrors iOS `NoopButton`.
  *
  * ```
- * NoopButton(text = uiString(R.string.l10n_noop_button_save_changes_179359b3), leadingIcon = Icons.Filled.Check, kind = NoopButtonKind.Primary, fullWidth = true) {
+ * NoopButton(text = uiString(R.string.l10n_noop_button_save_changes_179359b3), leadingIcon = Icons.Outlined.Check, kind = NoopButtonKind.Primary, fullWidth = true) {
  *     save()
  * }
  * ```
@@ -238,3 +235,51 @@ fun NoopBusyRow() {
         Text(uiString(R.string.l10n_settings_screen_working_13b7bfca), style = NoopType.footnote, color = Palette.textSecondary)
     }
 }
+
+// MARK: - Material buttons in the REX shape
+//
+// For call sites that need Material's own slots. Same metrics as [NoopButton]: 48 dp tall, 12 dp corners.
+
+@Composable
+internal fun RexButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    colors: ButtonColors = ButtonDefaults.buttonColors(
+        containerColor = Palette.accent,
+        contentColor = Palette.onAccent,
+    ),
+    border: BorderStroke? = null,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    content: @Composable RowScope.() -> Unit,
+) = Button(
+    onClick = onClick,
+    modifier = modifier.heightIn(min = Metrics.touchTarget),
+    enabled = enabled,
+    shape = RoundedCornerShape(Metrics.cornerSm),
+    colors = colors,
+    elevation = null,
+    border = border,
+    contentPadding = contentPadding,
+    content = content,
+)
+
+@Composable
+internal fun RexOutlinedButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    colors: ButtonColors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.textPrimary),
+    border: BorderStroke? = BorderStroke(1.dp, Palette.hairlineStrong),
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    content: @Composable RowScope.() -> Unit,
+) = OutlinedButton(
+    onClick = onClick,
+    modifier = modifier.heightIn(min = Metrics.touchTarget),
+    enabled = enabled,
+    shape = RoundedCornerShape(Metrics.cornerSm),
+    colors = colors,
+    border = border,
+    contentPadding = contentPadding,
+    content = content,
+)

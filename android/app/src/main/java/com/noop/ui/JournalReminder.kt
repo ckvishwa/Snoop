@@ -15,9 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -96,7 +93,7 @@ fun JournalReminderCard(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    Icons.AutoMirrored.Filled.MenuBook,
+                    RexIcons.Notebook,
                     contentDescription = null,
                     tint = Palette.accent,
                     modifier = Modifier.size(18.dp),
@@ -109,7 +106,7 @@ fun JournalReminderCard(
                 )
                 Spacer(Modifier.weight(1f))
                 Icon(
-                    Icons.Filled.ChevronRight,
+                    RexIcons.Chevron,
                     contentDescription = null,
                     tint = Palette.textTertiary,
                     modifier = Modifier.size(18.dp),

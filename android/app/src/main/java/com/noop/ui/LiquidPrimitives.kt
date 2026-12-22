@@ -2,6 +2,7 @@ package com.noop.ui
 
 import com.noop.R
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -11,19 +12,20 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import android.view.HapticFeedbackConstants
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
@@ -50,12 +52,6 @@ import androidx.compose.ui.unit.dp
 // LiquidSky.kt already does — a from-zero `withFrameNanos` accumulator gives the same motion because
 // only the sinusoid PHASE of `now` matters to the sim.step / render (the absolute epoch is irrelevant).
 
-// MARK: - The heart-rate pink (LiquidThread's default tint)
-//
-// The mockup's #ff6b81 — the iOS LiquidThread default `Color(.sRGB, red: 1, green: 107/255, blue: 129/255)`.
-// A fixed brand literal (NOT a theme token) on iOS, so it ports as-is: the HR thread reads the same coral
-// pink on every platform and both schemes, matching LiquidThread's iOS default exactly.
-val liquidHeartPink: Color = Color(red = 1f, green = 107f / 255f, blue = 129f / 255f, alpha = 1f)
 
 // MARK: - LiquidVessel — a circular liquid gauge
 
@@ -90,64 +86,28 @@ fun LiquidVessel(
     // and why this went unnoticed for so long.
     onTap: (() -> Unit)? = null,
 ) {
-    val renderStill = rememberPoseStill()
-
-    if (animated && !renderStill) {
-        val view = LocalView.current
-        // The mutable physics, remembered across recompositions so the slosh is continuous. Seeded at the
-        // fill line (iOS `LiquidSim(target: value ?? 0)`); the target is re-supplied every frame in step().
-        val sim = remember { LiquidSim(target = value ?: 0.0) }
-
-        // One shared tilt source per visible liquid screen — acquire on enter, release on leave (iOS
-        // .onAppear/.onDisappear). Keyed on the context so it re-runs if the composition's context changes.
-        val context = LocalContext.current
-        DisposableEffect(context) {
-            LiquidMotion.shared.acquire(context)
-            onDispose { LiquidMotion.shared.release() }
-        }
-
-        // Monotonic seconds clock (from-zero accumulator; only the sinusoid phase matters — same as
-        // LiquidSky.kt). Drives sim.step + render.
-        var seconds by remember { mutableDoubleStateOf(0.0) }
-        LaunchedEffect(Unit) {
-            var last = 0L
-            while (true) {
-                withFrameNanos { frame ->
-                    if (last != 0L) seconds += (frame - last) / 1_000_000_000.0
-                    last = frame
-                }
-            }
-        }
-
-        Canvas(
-            modifier = modifier
-                .aspectRatio(1f)
-                .clickable(
+    val view = LocalView.current
+    val still = !animated || rememberPoseStill()
+    val shown by animateFloatAsState(
+        targetValue = (value ?: 0.0).toFloat().coerceIn(0f, 1f),
+        animationSpec = if (still) snap() else tween(Motion.durationSlow, easing = Motion.easeOut),
+        label = "contour",
+    )
+    RexContourGauge(
+        fraction = if (value == null) null else shown,
+        color = tint,
+        modifier = modifier
+            .aspectRatio(1f)
+            .then(
+                if (onTap == null) Modifier else Modifier.clickable(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() },
                 ) {
-                    sim.splash(12)
-                    // A LIGHT tap impact, matching iOS `.sensoryFeedback(.impact(weight: .light))`. Compose's
-                    // HapticFeedbackType on this BOM only offers LongPress (heavy) / TextHandleMove, so route a
-                    // light KEYBOARD_TAP through the platform view — the closest available light-impact tick.
                     view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                    // Last: the splash and the tick are local feedback, and the action may navigate away.
-                    onTap?.invoke()
+                    onTap()
                 },
-        ) {
-            sim.step(now = seconds, tilt = LiquidMotion.shared.tilt, target = value ?: 0.0)
-            with(LiquidRender) { vessel(size = size, sim = sim, now = seconds, tint = tint) }
-        }
-    } else {
-        // One-shot, cached render — posed at the fill line, no clock, no motion acquire.
-        val posed = remember(value) { LiquidSim.posed(value ?: 0.0) }
-        // Deliberately NO clickable here: this branch has no splash to swallow with, so a tap falls
-        // straight through to whatever clickable parent the caller wrapped it in, which is the behaviour
-        // every caller already wants. Adding one would only take the parent's press animation away.
-        Canvas(modifier = modifier.aspectRatio(1f)) {
-            with(LiquidRender) { vessel(size = size, sim = posed, now = 0.0, tint = tint) }
-        }
-    }
+            ),
+    )
 }
 
 // MARK: - LiquidTube — a horizontal liquid tube
@@ -171,39 +131,19 @@ fun LiquidTube(
     animated: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
-    val renderStill = rememberPoseStill()
-    val clamped = frac.coerceIn(0.0, 1.0)
-
-    if (animated && !renderStill) {
-        // iOS seeds the tube sim at target 0 (`LiquidSim(target: 0)`) and lets step() chase `frac`.
-        val sim = remember { LiquidSim(target = 0.0) }
-
-        val context = LocalContext.current
-        DisposableEffect(context) {
-            LiquidMotion.shared.acquire(context)
-            onDispose { LiquidMotion.shared.release() }
-        }
-
-        var seconds by remember { mutableDoubleStateOf(0.0) }
-        LaunchedEffect(Unit) {
-            var last = 0L
-            while (true) {
-                withFrameNanos { frame ->
-                    if (last != 0L) seconds += (frame - last) / 1_000_000_000.0
-                    last = frame
-                }
-            }
-        }
-
-        Canvas(modifier = modifier.height(height)) {
-            sim.step(now = seconds, tilt = LiquidMotion.shared.tilt, target = frac)
-            with(LiquidRender) { tube(size = size, sim = sim, now = seconds, frac = clamped, tint = tint) }
-        }
-    } else {
-        val posed = remember(frac) { LiquidSim.posed(frac) }
-        Canvas(modifier = modifier.height(height)) {
-            with(LiquidRender) { tube(size = size, sim = posed, now = 0.0, frac = clamped, tint = tint) }
-        }
+    val still = !animated || rememberPoseStill()
+    val shown by animateFloatAsState(
+        targetValue = (if (frac.isFinite()) frac else 0.0).toFloat().coerceIn(0f, 1f),
+        animationSpec = if (still) snap() else tween(Motion.durationSlow, easing = Motion.easeOut),
+        label = "bar",
+    )
+    val track = Palette.hairline
+    Canvas(modifier = modifier.height(height)) {
+        val bar = size.height.coerceAtMost(6.dp.toPx())
+        val y = (size.height - bar) / 2f
+        val round = CornerRadius(bar / 2f)
+        drawRoundRect(track, Offset(0f, y), Size(size.width, bar), round)
+        if (shown > 0f) drawRoundRect(tint, Offset(0f, y), Size((size.width * shown).coerceAtLeast(bar), bar), round)
     }
 }
 
@@ -224,32 +164,21 @@ fun LiquidTube(
 @Composable
 fun LiquidThread(
     bpm: List<Double>,
-    tint: Color = liquidHeartPink,
+    tint: Color = Palette.metricCyan,
     height: Dp = 96.dp,
     animated: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
-    val renderStill = rememberPoseStill()
-
-    if (animated && !renderStill) {
-        var seconds by remember { mutableDoubleStateOf(0.0) }
-        LaunchedEffect(Unit) {
-            var last = 0L
-            while (true) {
-                withFrameNanos { frame ->
-                    if (last != 0L) seconds += (frame - last) / 1_000_000_000.0
-                    last = frame
-                }
-            }
+    // The trace advances when a new sample arrives. It never loops or drifts on its own.
+    Canvas(modifier = modifier.height(height)) {
+        val pad = 3.dp.toPx()
+        val points = pointsFor(bpm, size.width - pad * 2f, size.height, pad, pad)
+        if (points.isEmpty()) return@Canvas
+        val path = Path().apply {
+            points.forEachIndexed { i, p -> if (i == 0) moveTo(p.x + pad, p.y) else lineTo(p.x + pad, p.y) }
         }
-        Canvas(modifier = modifier.height(height)) {
-            with(LiquidRender) { thread(size = size, values = bpm, now = seconds, tint = tint) }
-        }
-    } else {
-        // One-shot render (no travelling glint / pulse) — `now = 0`.
-        Canvas(modifier = modifier.height(height)) {
-            with(LiquidRender) { thread(size = size, values = bpm, now = 0.0, tint = tint) }
-        }
+        drawPath(path, tint, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawCircle(tint, pad, Offset(points.last().x + pad, points.last().y))
     }
 }
 

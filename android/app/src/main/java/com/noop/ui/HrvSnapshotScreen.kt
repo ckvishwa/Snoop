@@ -19,16 +19,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.MonitorHeart
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.filled.WarningAmber
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Stop
+import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -199,7 +196,7 @@ fun HrvSnapshotScreen(
             Spacer(Modifier.weight(1f))
             IconButton(onClick = onClose) {
                 Icon(
-                    Icons.Filled.Close,
+                    Icons.Outlined.Close,
                     contentDescription = uiString(R.string.l10n_hrv_snapshot_screen_close_hrv_reading_a29a99a1),
                     tint = Palette.textTertiary,
                 )
@@ -249,7 +246,7 @@ fun HrvSnapshotScreen(
         // Controls.
         item {
         Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap), modifier = Modifier.fillMaxWidth()) {
-            Button(
+            RexButton(
                 onClick = {
                     if (phase == HrvPhase.Capturing) {
                         // Cancel.
@@ -258,7 +255,7 @@ fun HrvSnapshotScreen(
                         secondsRemaining = HRV_CAPTURE_SECONDS
                         runningRmssd = null
                     } else {
-                        if (!bonded) return@Button
+                        if (!bonded) return@RexButton
                         captureBuffer.value = emptyList()
                         secondsRemaining = HRV_CAPTURE_SECONDS
                         runningRmssd = null
@@ -272,20 +269,20 @@ fun HrvSnapshotScreen(
                 enabled = bonded || phase == HrvPhase.Capturing,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (phase == HrvPhase.Capturing) Palette.statusCritical else Palette.accent,
-                    contentColor = Palette.surfaceBase,
+                    contentColor = Palette.onAccent,
                 ),
             ) {
                 if (phase == HrvPhase.Capturing) {
-                    Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                    Icon(Icons.Outlined.Stop, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
                 } else {
-                    Icon(Icons.Filled.MonitorHeart, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                    Icon(RexIcons.Heartbeat, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
                 }
                 Text(primaryLabel(phase), style = NoopType.headline)
             }
 
             val r = result
             if (phase == HrvPhase.Done && r != null && r.rmssd != null) {
-                OutlinedButton(
+                RexOutlinedButton(
                     onClick = {
                         val rmssd = r.rmssd
                         val day = hrvDayKey(Date())
@@ -305,7 +302,7 @@ fun HrvSnapshotScreen(
                     enabled = !saved,
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.accent),
                 ) {
-                    Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                    Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
                     Text(if (saved) "Saved" else "Save", style = NoopType.body)
                 }
             }
@@ -422,7 +419,7 @@ private fun ResultCard(result: HrvAnalyzer.HrvResult) {
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Filled.WarningAmber, contentDescription = null, tint = Palette.statusWarning)
+                    Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = Palette.statusWarning)
                     Text(
                         uiString(R.string.l10n_hrv_snapshot_screen_not_enough_clean_beats_sit_still_0893e6c2, result.nClean, result.nInput, HrvAnalyzer.MIN_BEATS),
                         style = NoopType.footnote, color = Palette.textSecondary,
@@ -477,7 +474,7 @@ private fun NotBondedHint() {
             .padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(Icons.Filled.MonitorHeart, contentDescription = null, tint = Palette.statusWarning)
+        Icon(RexIcons.Heartbeat, contentDescription = null, tint = Palette.statusWarning)
         Text(
             uiString(R.string.l10n_hrv_snapshot_screen_an_hrv_reading_needs_the_live_11b70bff),
             style = NoopType.footnote, color = Palette.textSecondary,

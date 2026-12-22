@@ -208,9 +208,8 @@ fun PipBarRow(
             },
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // UPPERCASE label.
         Text(
-            text = label.uppercase(),
+            text = label,
             style = NoopType.overline,
             color = Palette.textSecondary,
         )
@@ -219,7 +218,7 @@ fun PipBarRow(
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 text = valueText,
-                style = NoopType.number(30f, weight = FontWeight.Bold),
+                style = NoopType.number(30f),
                 color = Palette.textPrimary,
             )
             if (unit != null) {

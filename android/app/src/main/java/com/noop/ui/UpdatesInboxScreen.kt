@@ -23,13 +23,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Undo
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Done
 import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Icon
@@ -39,7 +36,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -151,16 +147,15 @@ fun UpdatesInboxScreen(
                     Text(uiString(R.string.l10n_updates_inbox_screen_clear_all_c043160a), style = NoopType.subhead, color = Palette.textSecondary)
                 }
                 Spacer(Modifier.weight(1f))
-                Button(
+                RexButton(
                     onClick = { store.markAllRead() },
                     enabled = store.unreadCount > 0,
                     // Filled accent PILL, matching the iOS "Mark all read" button (blue in light, gold in
                     // dark). Icon + label inherit the button's contentColor.
-                    shape = RoundedCornerShape(percent = 50),
                     contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Palette.accent,
-                        contentColor = if (Palette.isLight) Color.White else Palette.goldDeepText,
+                        contentColor = Palette.onAccent,
                         disabledContainerColor = Palette.surfaceInset,
                         disabledContentColor = Palette.textTertiary,
                     ),
@@ -264,7 +259,7 @@ private fun SwipeBackground(direction: SwipeToDismissBoxValue) {
     }
     val washColor =
         if (direction == SwipeToDismissBoxValue.Settled) Color.Transparent else Palette.accent
-    val contentColor = if (Palette.isLight) Color.White else Palette.goldDeepText
+    val contentColor = Palette.onAccent
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -402,9 +397,9 @@ private fun EmptyInboxState() {
 
 /** The per-kind icon — mirrors the Swift SF Symbol → Material mapping in the spec. */
 private fun kindIcon(kind: UpdateKind): ImageVector = when (kind) {
-    UpdateKind.DISMISSED_CARD -> Icons.Outlined.Layers
-    UpdateKind.WHATS_NEW -> Icons.Outlined.AutoAwesome
-    UpdateKind.READING -> Icons.Outlined.MonitorHeart
+    UpdateKind.DISMISSED_CARD -> RexIcons.LayersIntersect
+    UpdateKind.WHATS_NEW -> RexIcons.Coach
+    UpdateKind.READING -> RexIcons.Heartbeat
     UpdateKind.STRAP_ALERT -> Icons.Outlined.Warning
     // Distinct from WHATS_NEW's sparkle on purpose: this is something you have NOT got yet.
     UpdateKind.NEW_VERSION -> Icons.Outlined.Download

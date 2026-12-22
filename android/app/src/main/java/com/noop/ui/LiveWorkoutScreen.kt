@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -217,16 +216,16 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
             Spacer(Modifier.height(12.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                Button(
+                RexButton(
                     onClick = { vm.toggleWorkoutPause() }, modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(vertical = 14.dp),
                 ) { Text(if (w.pausedAtMs != null) uiString(R.string.workout_action_resume) else uiString(R.string.workout_action_pause), style = NoopType.headline) }
-                Button(
+                RexButton(
                     onClick = { showDeleteConfirm = true }, modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(vertical = 14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Palette.statusCritical),
                 ) { Text(uiString(R.string.workout_action_delete), style = NoopType.headline) }
-                Button(
+                RexButton(
                     onClick = { showEndConfirm = true }, modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(vertical = 14.dp),
                 ) { Text(uiString(R.string.workout_action_end), style = NoopType.headline) }

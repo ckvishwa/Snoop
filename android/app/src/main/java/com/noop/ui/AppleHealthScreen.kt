@@ -57,12 +57,12 @@ private const val APPLE_DEVICE = "apple-health"
 // MARK: - Range control (W / M / 3M / 6M / 1Y / ALL) — the ONE pill control.
 
 private enum class AppleRange(val days: Int?, val label: String, val caption: String, val windowName: String) {
-    Week(7, "W", "7 DAYS", "week"),
-    Month(30, "M", "30 DAYS", "month"),
-    Quarter(90, "3M", "90 DAYS", "3 months"),
-    Half(180, "6M", "180 DAYS", "6 months"),
-    Year(365, "1Y", "365 DAYS", "year"),
-    All(null, "ALL", "ALL TIME", "all history");
+    Week(7, "W", "7 days", "week"),
+    Month(30, "M", "30 days", "month"),
+    Quarter(90, "3M", "90 days", "3 months"),
+    Half(180, "6M", "180 days", "6 months"),
+    Year(365, "1Y", "365 days", "year"),
+    All(null, "ALL", "All time", "all history");
 
     /** This range plus every larger range, ascending — the auto-widen search order. */
     val widening: List<AppleRange>

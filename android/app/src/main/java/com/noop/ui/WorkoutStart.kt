@@ -17,10 +17,8 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -132,7 +130,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            Button(onClick = {
+            RexButton(onClick = {
                 // #297: a confirmed start is a real selection — fold it into the recents (recorded even
                 // if the GPS permission is then denied; the workout still starts route-less, #101).
                 RecentSportsPrefs.record(context, selected.name)
@@ -147,7 +145,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit) {
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onDismiss) { Text(uiString(R.string.l10n_workout_start_cancel_77dfd213)) }
+            RexOutlinedButton(onClick = onDismiss) { Text(uiString(R.string.l10n_workout_start_cancel_77dfd213)) }
         },
     )
 }
@@ -216,7 +214,7 @@ fun WorkoutStartSection(vm: AppViewModel, onAdd: () -> Unit) {
                 // reads on top, the actions sit below with equal weight.
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        Text(uiString(R.string.l10n_workout_start_w_sport_name_uppercase_e59bc678, w.sport.name.uppercase()), style = NoopType.overline, color = Palette.statusCritical)
+                        Text(uiString(R.string.l10n_workout_start_w_sport_name_uppercase_e59bc678, w.sport.name), style = NoopType.overline, color = Palette.statusCritical)
                         // A frozen clock alone is ambiguous with a STALLED one, so say which it is. Reuses
                         // the string #1533 already localized rather than minting new copy for a tag.
                         if (w.pausedAtMs != null) {
@@ -232,7 +230,7 @@ fun WorkoutStartSection(vm: AppViewModel, onAdd: () -> Unit) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         // End was reachable here and Pause was not, so the only control this banner
                         // offered without opening the live view was the irreversible one.
-                        Button(
+                        RexButton(
                             onClick = { vm.toggleWorkoutPause() },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
@@ -244,18 +242,18 @@ fun WorkoutStartSection(vm: AppViewModel, onAdd: () -> Unit) {
                             )
                         }
                         // Re-open the full-screen live workout view.
-                        OutlinedButton(
+                        RexOutlinedButton(
                             onClick = { showLiveWorkout = true },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.accent),
                         ) { Text(uiString(R.string.l10n_workout_start_open_cf9b7706), style = NoopType.captionNumber) }
-                        Button(
+                        RexButton(
                             onClick = { confirmingEnd = true },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Palette.statusCritical, contentColor = Palette.surfaceBase,
+                                containerColor = Palette.statusCritical, contentColor = Palette.onAccent,
                             ),
                         ) { Text(uiString(R.string.l10n_workout_start_end_a2bb9d34), style = NoopType.captionNumber) }
                     }

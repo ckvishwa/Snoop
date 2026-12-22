@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.LinearProgressIndicator
@@ -82,7 +82,7 @@ fun SelfHostedPushScreen() {
         subtitle = stringResource(R.string.push_subtitle),
     ) {
         SettingsCard(
-            icon = Icons.Filled.CloudUpload,
+            icon = Icons.Outlined.CloudUpload,
             title = stringResource(R.string.push_destination_title),
             blurb = stringResource(R.string.push_disclosure),
         ) {
@@ -304,7 +304,7 @@ fun SelfHostedPushScreen() {
         }
 
         SettingsCard(
-            icon = Icons.Filled.CloudUpload,
+            icon = Icons.Outlined.CloudUpload,
             title = stringResource(R.string.push_status_title),
             blurb = stringResource(R.string.push_status_detail),
         ) {

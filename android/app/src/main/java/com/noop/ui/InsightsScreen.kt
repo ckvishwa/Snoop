@@ -21,12 +21,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Science
-import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -500,7 +497,7 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
             // No journal yet, explain, without dead-ending on a paid export.
             DataPendingNote(
                 title = uiString(R.string.l10n_insights_screen_insights_read_your_journal_and_outcomes_6ec8aaf9),
-                body = "Log behaviours above. After a few days of answers, NOOP ranks how each " +
+                body = "Log behaviours above. After a few days of answers, REX ranks how each " +
                     "one moves your recovery, HRV and sleep. Importing a WHOOP export (which " +
                     "includes its journal) backfills history instantly.",
             )
@@ -561,7 +558,7 @@ private fun WhatMovesYouLink(onOpen: () -> Unit) {
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    Icons.Filled.AutoAwesome,
+                    RexIcons.Coach,
                     contentDescription = null,
                     tint = Palette.accent,
                     modifier = Modifier.size(16.dp),
@@ -578,7 +575,7 @@ private fun WhatMovesYouLink(onOpen: () -> Unit) {
                 )
             }
             Icon(
-                Icons.Filled.ChevronRight,
+                RexIcons.Chevron,
                 contentDescription = null,
                 tint = Palette.accent,
                 modifier = Modifier.size(14.dp),
@@ -1027,7 +1024,7 @@ private fun ExperimentSetupCard(
             // Unified button system (mirrors iOS NoopButton("Start experiment", flask, .primary, fullWidth)).
             NoopButton(
                 text = uiString(R.string.l10n_insights_screen_start_experiment_45a4b379),
-                leadingIcon = Icons.Filled.Science,
+                leadingIcon = RexIcons.Flask,
                 kind = NoopButtonKind.Primary,
                 fullWidth = true,
                 enabled = resolvedBehaviour != null,
@@ -1153,7 +1150,7 @@ private fun ActiveExperimentCard(
         ) {
             NoopButton(
                 text = uiString(R.string.l10n_insights_screen_mark_done_0911cce7),
-                leadingIcon = Icons.Filled.CheckCircle,
+                leadingIcon = Icons.Outlined.CheckCircle,
                 kind = NoopButtonKind.Primary,
                 enabled = !snapshot.loggedToday,
                 onClick = { onMark(true) },
@@ -1163,7 +1160,7 @@ private fun ActiveExperimentCard(
             )
             NoopButton(
                 text = uiString(R.string.l10n_insights_screen_skip_3da47453),
-                leadingIcon = Icons.Filled.Close,
+                leadingIcon = Icons.Outlined.Close,
                 kind = NoopButtonKind.Secondary,
                 onClick = { onMark(false) },
                 modifier = Modifier
@@ -1172,7 +1169,7 @@ private fun ActiveExperimentCard(
             )
             NoopButton(
                 text = uiString(R.string.l10n_insights_screen_end_a2bb9d34),
-                leadingIcon = Icons.Filled.Stop,
+                leadingIcon = Icons.Outlined.Stop,
                 kind = NoopButtonKind.Destructive,
                 onClick = onEnd,
                 modifier = Modifier.semantics { contentDescription = uiString(R.string.l10n_insights_screen_end_experiment_0ed6d57f) },

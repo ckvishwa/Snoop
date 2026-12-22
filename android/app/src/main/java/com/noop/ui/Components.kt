@@ -134,49 +134,24 @@ fun Modifier.frostedCardSurface(
     // opacity so cards fade toward the background. Reading the reactive value here makes the slider
     // live-preview. Content drawn above the surface is unaffected, so numbers/labels stay readable.
     val op = CardAppearance.opacity
-    this
-        // Elevation idiom: DARK is flat (the hairline + hue carry the edge). LIGHT raises the white card
-        // off the warm-paper canvas with a soft drop shadow — the hairline alone is too faint on paper.
-        .then(
-            if (Palette.isLight)
-                Modifier.shadow(elevation = (6f * op).dp, shape = RoundedCornerShape(cornerRadius), clip = false)
-            else Modifier
+    this.drawBehind {
+        val radiusPx = cornerRadius.toPx()
+        val corner = androidx.compose.ui.geometry.CornerRadius(radiusPx, radiusPx)
+        val fill = Palette.surfaceRaised
+        val border = Palette.hairline
+        drawRoundRect(color = fill.copy(alpha = fill.alpha * op), cornerRadius = corner)
+        // Half the stroke sits outside the bounds and is clipped by the card, so inset it to stay 1 dp.
+        val half = 0.5.dp.toPx()
+        drawRoundRect(
+            color = border.copy(alpha = border.alpha * op),
+            topLeft = Offset(half, half),
+            size = Size(size.width - half * 2f, size.height - half * 2f),
+            cornerRadius = corner,
+            style = Stroke(width = 1.dp.toPx()),
         )
-        .drawBehind {
-            val radiusPx = cornerRadius.toPx()
-            val corner = androidx.compose.ui.geometry.CornerRadius(radiusPx, radiusPx)
-            val fill = Palette.surfaceRaised.copy(alpha = Palette.surfaceRaised.alpha * op)
-            val border = Palette.hairline.copy(alpha = Palette.hairline.alpha * op)
-
-            if (tint == null) {
-                // NEUTRAL card (iOS FrostedCardSurface tint == nil): a FLAT raised surface — no vertical
-                // bevel gradient, no accent wash, and a PLAIN hairline border (no accent bias).
-                drawRoundRect(color = fill, cornerRadius = corner)
-                drawRoundRect(color = border, cornerRadius = corner, style = Stroke(width = 1.dp.toPx()))
-            } else {
-                // TINTED card (iOS parity, 2026-06-23 "synthesis has the old blue style"): a FLAT raised
-                // surface — the SAME WHOOP grey as the neutral card, NO navy bevel gradient — carrying only
-                // a whisper of the domain tint as a diagonal hue wash so it stays in the grey family.
-                // 1) Flat raised fill — identical to the neutral card.
-                drawRoundRect(color = fill, cornerRadius = corner)
-                // 2) Faint diagonal accent hue wash over the flat fill (matches iOS FrostedCardSurface ~0.05).
-                drawRoundRect(
-                    brush = Brush.linearGradient(
-                        colorStops = arrayOf(
-                            0.0f to tint.copy(alpha = 0.05f * washStrength * op),
-                            0.5f to tint.copy(alpha = 0.015f * washStrength * op),
-                            1.0f to Color.Transparent,
-                        ),
-                        start = Offset(0f, 0f),
-                        end = Offset(size.width, size.height),
-                    ),
-                    cornerRadius = corner,
-                )
-                // 3) Plain 1px hairline (no accent bias) — matches the neutral card.
-                drawRoundRect(color = border, cornerRadius = corner, style = Stroke(width = 1.dp.toPx()))
-            }
-        }
+    }
 }
+
 
 // MARK: - NoopCard — the one card surface (Titanium & Gold frosted card, 16dp radius)
 //
@@ -211,13 +186,13 @@ fun NoopCard(
 
 @Composable
 fun DataPendingNote(title: String, body: String, modifier: Modifier = Modifier) {
-    NoopCard(modifier = modifier, padding = 18.dp) {
+    NoopCard(modifier = modifier) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.Top,
         ) {
             Icon(
-                Icons.Filled.AutoGraph,
+                RexIcons.InfoCircle,
                 contentDescription = null,
                 tint = Palette.accent,
                 modifier = Modifier.size(20.dp),
@@ -260,7 +235,7 @@ fun SyncingHistoryNote(chunks: Int, modifier: Modifier = Modifier) {
 @Composable
 fun Overline(text: String, modifier: Modifier = Modifier, color: Color = Palette.textSecondary) {
     Text(
-        text = text.uppercase(),
+        text = text,
         style = NoopType.overline,
         color = color,
         modifier = modifier,
@@ -296,12 +271,18 @@ fun SectionHeader(
 
 // MARK: - StrandTone (ported from StrandDesign/StatePill.swift)
 
-enum class StrandTone(val color: Color) {
-    Neutral(Palette.textSecondary),
-    Accent(Palette.accent),
-    Positive(Palette.statusPositive),
-    Warning(Palette.statusWarning),
-    Critical(Palette.statusCritical),
+enum class StrandTone {
+    Neutral, Accent, Positive, Warning, Critical;
+
+    /** Read on every use, so a tone follows the theme when it changes. */
+    val color: Color
+        get() = when (this) {
+            Neutral -> Palette.textSecondary
+            Accent -> Palette.accent
+            Positive -> Palette.statusPositive
+            Warning -> Palette.statusWarning
+            Critical -> Palette.statusCritical
+        }
 }
 
 // MARK: - ConnectionDot — tiny status dot with optional breathing pulse halo
@@ -395,12 +376,12 @@ fun StatePill(
     pulsing: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(50)
+    val shape = RoundedCornerShape(Metrics.cornerSm)
     Row(
         modifier = modifier
             .clip(shape)
-            .background(tone.color.copy(alpha = 0.12f))
-            .border(1.dp, tone.color.copy(alpha = 0.32f), shape)
+            .background(Palette.surfaceInset)
+            .border(1.dp, Palette.hairline, shape)
             .padding(horizontal = 10.dp, vertical = 5.dp)
             .semantics { contentDescription = title },
         verticalAlignment = Alignment.CenterVertically,
@@ -410,7 +391,8 @@ fun StatePill(
         // A pill is a single line: ellipsize a long title (e.g. a long custom model id) instead of
         // wrapping it, so it can't eat a whole Row and squeeze a sibling control to nothing (#1074).
         Text(
-            title, style = NoopType.overline.copy(letterSpacing = 0.4.sp), color = tone.color,
+            title, style = NoopType.overline,
+            color = if (showsDot) Palette.textPrimary else tone.color,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -419,32 +401,15 @@ fun StatePill(
 // MARK: - SourceBadge
 
 @Composable
-fun SourceBadge(text: String, tint: Color = Palette.accent, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(50)
-    Box(
-        // The pill itself. The label used to BE this node, with `heightIn` pinning it to 18.dp — and a
-        // 10.sp line box is ~13.dp, so the ~5.dp of slack all fell below the text and pushed it upward.
-        // SwiftUI's twin uses `.frame(height:)`, which centres by default, so the two platforms drew the
-        // same badge differently. A Box that owns the height and centres its content matches iOS and
-        // keeps the label centred at any font scale.
-        modifier = modifier
-            // Preserve the canonical compact height at the default font scale, but grow instead of clipping
-            // when Android's font scaling makes the single-line label taller.
-            .heightIn(min = Metrics.sourceBadgeHeight)
-            .clip(shape)
-            .background(tint.copy(alpha = 0.14f))
-            .border(1.dp, tint.copy(alpha = 0.30f), shape)
-            .padding(horizontal = Metrics.space8),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = text.uppercase(),
-            style = NoopType.overline.copy(fontSize = 10.sp, letterSpacing = 0.5.sp),
-            color = tint,
-            maxLines = 1,                      // #74: e.g. "ON-DEVICE" stays on one line, never wraps the hero
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+fun SourceBadge(text: String, tint: Color = Palette.textSecondary, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = NoopType.footnote,
+        color = tint,
+        maxLines = 1,                      // #74: a source stays on one line, never wraps the hero
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier,
+    )
 }
 
 // MARK: - TrendChip — a small tinted delta pill with a direction arrow.
@@ -465,13 +430,11 @@ fun TrendChip(text: String, color: Color = Palette.textTertiary, modifier: Modif
     }
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(50))
-            .background(color.copy(alpha = 0.14f))
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+            .padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        if (symbol != null) Text(symbol, style = NoopType.captionNumber.copy(fontSize = 8.sp, fontWeight = FontWeight.Bold), color = color)
+        if (symbol != null) Text(symbol, style = NoopType.captionNumber.copy(fontSize = 8.sp), color = color)
         // Ellipsize rather than overflow if a caller constrains the chip's width (e.g. the workout
         // tiles' compactDelta path) — keeps the pill inside its share of the row (#332).
         Text(text, style = NoopType.captionNumber, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -569,7 +532,7 @@ fun StatTile(
 ) {
     // Each tile borrows its accent as a faint card wash, so a metric reads as part of its
     // colour world while staying legible on the deep blue-black. Falls back to the accent.
-    NoopCard(modifier = modifier.height(Metrics.tileHeight), padding = 14.dp, tint = tint ?: accent) {
+    NoopCard(modifier = modifier.height(Metrics.tileHeight), padding = Metrics.space14) {
         Column {
             Overline(label)
             Spacer(Modifier.weight(1f))
@@ -582,8 +545,8 @@ fun StatTile(
                 // The chip keeps its intrinsic size at the end.
                 AutoSizeValue(
                     value,
-                    style = NoopType.number(26f),
-                    color = accent,
+                    style = NoopType.tileValueLarge,
+                    color = Palette.textPrimary,
                     modifier = Modifier.weight(1f),
                 )
                 if (delta != null) {
@@ -623,10 +586,10 @@ fun InsightCard(
     statusColor: Color = Palette.accent,
     tint: Color? = null,
 ) {
-    NoopCard(modifier = modifier, padding = 18.dp, tint = tint ?: statusColor) {
+    NoopCard(modifier = modifier, padding = Metrics.cardPadding) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Overline(category)
-            Text(status, style = NoopType.title1, color = statusColor)
+            Text(status, style = NoopType.title2, color = statusColor)
             Text(detail, style = NoopType.subhead, color = Palette.textSecondary)
         }
     }
@@ -651,7 +614,7 @@ fun <T> SegmentedPillControl(
     enabled: (T) -> Boolean = { true },
     accessibilityLabel: String? = null,
 ) {
-    val outerShape = RoundedCornerShape(50)
+    val outerShape = RoundedCornerShape(Metrics.cornerSm)
     val scrollsForLargeText = adaptsToAvailableWidth && LocalDensity.current.fontScale > 1f
     val usesEqualWidth = adaptsToAvailableWidth && !scrollsForLargeText
     val rangeScrollState = rememberScrollState()
@@ -665,7 +628,7 @@ fun <T> SegmentedPillControl(
             .then(if (accessibilityLabel != null) Modifier.semantics { contentDescription = accessibilityLabel } else Modifier)
             .then(if (scrollsForLargeText) Modifier.horizontalScroll(rangeScrollState) else Modifier)
             .then(if (usesEqualWidth) Modifier.fillMaxWidth() else Modifier)
-            .height(36.dp)
+            .height(Metrics.touchTarget)
             .clip(outerShape)
             .background(Palette.surfaceInset)
             .border(1.dp, Palette.hairline, outerShape)
@@ -679,10 +642,9 @@ fun <T> SegmentedPillControl(
             // Selected segment is SELECTION CHROME → follows the accent: a gold gradient + gold-deep ink
             // on dark; a flat blue accent + white ink on light (so light selection matches the blue
             // chrome, not gold). Unselected stays clear with tertiary text; disabled dims further.
-            val pillShape = RoundedCornerShape(50)
+            val pillShape = RoundedCornerShape(Metrics.space8)
             val pillBg = if (selected) {
-                if (Palette.isLight) Modifier.background(Palette.accent, pillShape)
-                else Modifier.background(Brush.linearGradient(*Palette.goldGradient.toTypedArray()), pillShape)
+                Modifier.background(Palette.textPrimary, pillShape)
             } else {
                 Modifier
             }
@@ -706,12 +668,11 @@ fun <T> SegmentedPillControl(
             ) {
                 Text(
                     text = label(item),
-                    style = NoopType.captionNumber,
+                    style = NoopType.labelStrong.copy(fontFeatureSettings = "tnum"),
                     maxLines = if (adaptsToAvailableWidth) 1 else Int.MAX_VALUE,
                     overflow = if (adaptsToAvailableWidth) TextOverflow.Ellipsis else TextOverflow.Clip,
                     color = when {
-                        selected && Palette.isLight -> androidx.compose.ui.graphics.Color.White
-                        selected -> Palette.goldDeepText
+                        selected -> Palette.surfaceBase
                         !itemEnabled -> Palette.textTertiary.copy(alpha = 0.45f)
                         else -> Palette.textTertiary
                     },
@@ -721,25 +682,10 @@ fun <T> SegmentedPillControl(
     }
 }
 
-// MARK: - BevelGauge (NEW) — the layered ring gauge primitive
+// MARK: - BevelGauge: a round scale of tick marks
 //
-// The shared instrument behind RecoveryRing and StrainGauge: an open gauge with
-//   • a soft frosted inner disc (subtle radial fill, hairline rim)
-//   • a faint full-span track ring
-//   • a gradient-stroked progress arc (sweep gradient over the domain ramp)
-//   • a soft outer BLOOM whose intensity scales with the fill (breathing pulse)
-//   • a GLOWING end-cap dot at the arc tip (coloured halo + white core)
-//   • a centred big bold number with an optional wordmark / caption / state word
-//
-// It owns no domain logic — callers pass the fraction, the ramp stops, the tip colour
-// and the centre read-out strings. RecoveryRing / StrainGauge keep their own public
-// signatures and delegate here, so every screen re-skins without a call-site change.
-//
-// The geometry defaults to the Bevel 240° instrument (gap at the bottom). Three optional
-// params (defaulted, so every existing call site is untouched) let the RecoveryRing brand
-// glyph diverge: [startDeg]/[spanDeg] override the arc (it uses −90° / ~288° = open ~80%
-// ring, clockwise), [coreDot] paints a SOLID gold core dot at the centre, and [wordmark]
-// stamps a micro ALL-CAPS "NOOP" above the number. Mirrors StrandDesign/BevelGauge.swift.
+// The REX form of the old bevelled arc. Lit marks show the value, the number sits in the middle.
+// [stops] stays in the signature for callers, but the scale takes one signal colour, [tipColor].
 
 @Composable
 fun BevelGauge(
@@ -756,161 +702,36 @@ fun BevelGauge(
     showsLabel: Boolean = true,
     startDeg: Float = 150f,      // default: lower-left start of the 240° Bevel gauge
     spanDeg: Float = 240f,       // default: 240° open gauge, gap centered at bottom
-    coreDot: Color? = null,      // RecoveryRing brand glyph: a solid core dot at the centre
-    wordmark: String? = null,    // RecoveryRing brand glyph: micro ALL-CAPS mark above the number
 ) {
-    val frac = fraction.toFloat().coerceIn(0f, 1f)
-
     val animatedFraction by animateFloatAsState(
-        targetValue = frac,
+        targetValue = fraction.toFloat().coerceIn(0f, 1f),
         animationSpec = tween(Motion.durationSlow, easing = Motion.drawIn),
         label = uiString(R.string.l10n_components_ringfill_59cd4fb9),
     )
-    // Outer bloom — a faint, STATIC glow. The breathing pulse is gone (matching iOS): it sits calm so
-    // the ring reads flat/Material, not glowing. Strength tracks the iOS bloomOpacity (0.05 + 0.13·frac)
-    // — a restrained additive halo, well down from the old (0.16 + 0.40·frac) pulse.
-    val bloomOpacity = 0.05f + 0.13f * frac
-    val sweep = Brush.sweepGradient(*stops.toTypedArray())
-
+    val track = Palette.hairlineStrong
     Box(
         modifier = modifier.size(diameter),
         contentAlignment = Alignment.Center,
     ) {
-        Box(
-            modifier = Modifier
-                .size(diameter)
-                // PERF (#scroll-jank): the frosted inner disc + its hairline rim — and crucially the
-                // radial-gradient disc Brush they need — are STATIC (they read neither the animated
-                // fraction nor any scroll state) yet shared one drawBehind with the fraction-driven arc,
-                // so they were re-issued every animation/scroll frame. Hoist JUST the disc + rim into
-                // drawWithCache (keyed on the implicit size + lineWidth + the palette tones) so they
-                // rasterise once and replay as a texture. The track stays in the per-frame layer because
-                // the original z-order is disc → rim → BLOOM → track → fill arc → cap, i.e. the bloom (a
-                // fraction-driven, per-frame layer) sits BETWEEN the rim and the track — caching the track
-                // above the bloom would move it over the bloom and change the pixels. The remaining
-                // per-frame layer is just the track + bloom + fill arc + cap + core (a handful of
-                // drawArc/drawCircle calls), no longer the expensive radial disc. Pixel-identical.
-                .drawWithCache {
-                    val stroke = lineWidth.toPx()
-                    val radius = (min(size.width, size.height) - stroke) / 2f
-                    val center = Offset(size.width / 2f, size.height / 2f)
-                    val discRadius = (radius - stroke * 0.4f).coerceAtLeast(1f)
-                    val discBrush = Brush.radialGradient(
-                        colors = listOf(
-                            Palette.surfaceInset.copy(alpha = 0f),
-                            Palette.surfaceInset.copy(alpha = 0.55f),
-                        ),
-                        center = center,
-                        radius = radius,
-                    )
-                    val rimStroke = Stroke(width = 1.dp.toPx())
-                    onDrawBehind {
-                        // Frosted inner disc behind the arc — a glassy "well".
-                        drawCircle(brush = discBrush, radius = discRadius, center = center)
-                        // Faint hairline rim around the inner disc (iOS innerDisc strokeBorder hairline 0.5).
-                        drawCircle(
-                            color = Palette.hairline.copy(alpha = 0.5f),
-                            radius = discRadius,
-                            center = center,
-                            style = rimStroke,
-                        )
-                    }
-                }
-                // The per-frame layer: bloom + full-span track + fill arc + end cap + brand core, in the
-                // ORIGINAL order. Drawn AFTER (over) the cached disc/rim. Reads animatedFraction so it
-                // re-issues per frame, but it is only a few drawArc/drawCircle calls now.
-                .drawBehind {
-                    val stroke = lineWidth.toPx()
-                    val radius = (min(size.width, size.height) - stroke) / 2f
-                    val center = Offset(size.width / 2f, size.height / 2f)
-                    val topLeft = Offset(center.x - radius, center.y - radius)
-                    val arcSize = Size(radius * 2f, radius * 2f)
-                    val sweepStroke = Stroke(width = stroke, cap = StrokeCap.Round)
-
-                    // Outer bloom — a soft, lower-opacity wide arc (drawn first, under the track).
-                    // A glow only reads on the dark canvas; on the white light card it just smears the
-                    // edge, so it's suppressed there (the deepened arc carries the ring on its own).
-                    // Drawn at the restrained, static [bloomOpacity] (≈0.05–0.18) — crisp, not glowing.
-                    if (animatedFraction > 0.001f && !Palette.isLight) {
-                        drawArc(
-                            brush = sweep,
-                            startAngle = startDeg,
-                            sweepAngle = spanDeg * animatedFraction,
-                            useCenter = false,
-                            topLeft = topLeft,
-                            size = arcSize,
-                            style = Stroke(width = stroke * 1.15f, cap = StrokeCap.Round),
-                            alpha = bloomOpacity,
-                        )
-                    }
-
-                    // Full-span track — the carved inset "well" the arc sits in (iOS: solid surfaceInset,
-                    // full opacity, same round cap), not a faint hairline. Stays here (over the bloom,
-                    // under the fill arc) to preserve the exact original z-order.
-                    drawArc(
-                        color = Palette.surfaceInset,
-                        startAngle = startDeg,
-                        sweepAngle = spanDeg,
-                        useCenter = false,
-                        topLeft = topLeft,
-                        size = arcSize,
-                        style = sweepStroke,
-                    )
-
-                    // Filled gradient arc.
-                    if (animatedFraction > 0.001f) {
-                        drawArc(
-                            brush = sweep,
-                            startAngle = startDeg,
-                            sweepAngle = spanDeg * animatedFraction,
-                            useCenter = false,
-                            topLeft = topLeft,
-                            size = arcSize,
-                            style = sweepStroke,
-                        )
-
-                        // Clean Material end-cap (iOS BevelGauge.endCap): a single small tipCore dot with a
-                        // faint tip-coloured overlay — half the old size, no saturated full-colour disc and
-                        // no hard white centre pip ("the dot" the maintainer flagged).
-                        val tipAngle = Math.toRadians((startDeg + spanDeg * animatedFraction).toDouble())
-                        val bead = Offset(
-                            center.x + radius * cos(tipAngle).toFloat(),
-                            center.y + radius * sin(tipAngle).toFloat(),
-                        )
-                        drawCircle(color = Palette.tipCore, radius = stroke * 0.35f, center = bead)
-                        drawCircle(color = tipColor.copy(alpha = 0.35f), radius = stroke * 0.35f, center = bead)
-                    }
-
-                    // Brand glyph core: a small solid gold dot at the very centre — but ONLY in the
-                    // glyph-only lock-up (logo / nav). When a number is shown the dot sits behind the
-                    // digits and muddies them (community feedback at the v3 launch), so suppress it
-                    // whenever showsLabel — leaving a clean ring + number + micro-NOOP wordmark.
-                    if (coreDot != null && !showsLabel) {
-                        drawCircle(color = coreDot, radius = stroke * 0.40f, center = center)
-                    }
-                },
-        )
+        Canvas(Modifier.fillMaxSize()) {
+            drawTickDial(
+                fraction = animatedFraction,
+                color = tipColor,
+                track = track,
+                band = lineWidth.toPx(),
+                startDeg = startDeg,
+                spanDeg = spanDeg,
+            )
+        }
 
         if (showsLabel) {
             // Big bold number ≈ diameter * 0.30.
             val numberSp = diameter.value * 0.30f
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 // Micro ALL-CAPS NOOP wordmark above the number (RecoveryRing brand glyph).
-                if (wordmark != null) {
-                    Text(
-                        text = wordmark.uppercase(),
-                        style = NoopType.overline.copy(
-                            fontSize = (numberSp * 0.16f).sp,
-                            letterSpacing = (numberSp * 0.055f).sp,  // ≈ .34em wordmark tracking
-                            fontWeight = FontWeight.Bold,
-                        ),
-                        color = Palette.gold,
-                        modifier = Modifier.padding(bottom = 1.dp),
-                    )
-                }
                 Text(
                     text = numberText,
-                    style = NoopType.display(numberSp).copy(fontWeight = FontWeight.Bold),
+                    style = NoopType.display(numberSp),
                     color = Palette.textPrimary,
                 )
                 if (captionText != null) {
@@ -928,12 +749,11 @@ fun BevelGauge(
                     // State word scales with the gauge so it never overflows the small three-up rings
                     // (#403): stateSize = min(11, diameter*0.085), with the overline tracking scaled to
                     // match. Pinned to the original 11pt on the large solo-hero rings (≥130dp).
-                    val stateSize = minOf(11f, diameter.value * 0.085f)
+                    val stateSize = minOf(13f, diameter.value * 0.085f)
                     Text(
                         text = stateText,
                         style = NoopType.overline.copy(
                             fontSize = stateSize.sp,
-                            letterSpacing = (NoopType.overlineTracking * stateSize / 11f).sp,
                         ),
                         color = tipColor,
                         modifier = Modifier.padding(top = 2.dp),
@@ -975,7 +795,7 @@ fun BevelGauge(
  * "No Data" read with one consistent size + weight. Mirrors iOS `GlowRing.centerFont(diameter:)`.
  */
 fun glowRingCenterTextStyle(diameter: Dp, color: Color = Palette.textPrimary): TextStyle =
-    TextStyle(fontWeight = FontWeight.Bold, fontSize = (diameter.value * 0.36f).sp, color = color)
+    NoopType.display(diameter.value * 0.32f).copy(color = color)
 
 @Composable
 fun GlowRing(
@@ -1016,91 +836,20 @@ fun GlowRing(
             label = uiString(R.string.l10n_components_glowring_value_ac0e87de),
         ).value
     }
-    val trackColor = Palette.textPrimary.copy(alpha = 0.10f)
+    val track = Palette.hairlineStrong
+    val targetColor = Palette.textPrimary
     Box(modifier = modifier.size(diameter), contentAlignment = Alignment.Center) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                // PERF (#scroll-jank): the full-circle TRACK is static (it reads no animation state), but
-                // it shared one Canvas draw lambda with the fraction-driven arcs, so it was re-issued on
-                // every animation/scroll frame. Hoist the track into drawWithCache — keyed on the implicit
-                // size + the stroke + the track tone — so it rasterises ONCE and replays; only the crisp
-                // arc re-draws per frame (the drawBehind below). Pixel-identical: same circle geometry,
-                // same round cap, same track-under-arc order.
-                .drawWithCache {
-                    val stroke = lineWidth.toPx()
-                    val inset = stroke / 2f
-                    val d = minOf(size.width, size.height)
-                    val arcSize = Size(d - stroke, d - stroke)
-                    val tl = Offset((size.width - d) / 2f + inset, (size.height - d) / 2f + inset)
-                    val trackStroke = Stroke(width = stroke, cap = StrokeCap.Round)
-                    onDrawBehind {
-                        // Full-circle track so the arc reads as a fraction of a circle (like WHOOP).
-                        drawArc(
-                            color = trackColor, startAngle = 0f, sweepAngle = 360f, useCenter = false,
-                            topLeft = tl, size = arcSize, style = trackStroke,
-                        )
-                    }
-                }
-                .drawBehind {
-                    val stroke = lineWidth.toPx()
-                    val inset = stroke / 2f
-                    // Always draw a CIRCLE: size the arc off the smaller box dimension and centre it, so a
-                    // non-square box (e.g. a hero ring the Row squeezes horizontally) never renders an ellipse.
-                    val d = minOf(size.width, size.height)
-                    val arcSize = Size(d - stroke, d - stroke)
-                    val tl = Offset((size.width - d) / 2f + inset, (size.height - d) / 2f + inset)
-                    val sweep = animFraction.coerceIn(0f, 1f) * 360f
-
-                    // Target range segment (gray) — the optimal zone. Drawn BEFORE the value arc so it's
-                    // visible even when effort is 0 (most useful in the morning). Sits on its own inset
-                    // track inside the value ring, so the value arc never overlaps it.
-                    if (targetRange != null) {
-                        // Inset the target arc so it sits on its own track inside the value ring, just inside
-                        // the track. The track spans radius ± 0.5 stroke; the target spans its own radius ± 0.3 stroke.
-                        // Insetting by 1.05 stroke places the target's outer edge just inside the track's inner edge,
-                        // accounting for the round caps.
-                        val targetInset = stroke * 1.05f
-                        val targetD = d - stroke - targetInset * 2f
-                        val targetArcSize = Size(targetD, targetD)
-                        val targetTl = Offset(
-                            tl.x + (arcSize.width - targetD) / 2f,
-                            tl.y + (arcSize.height - targetD) / 2f,
-                        )
-                        val startAngle = targetRange.start * 360f - 90f
-                        val sweepAngle = (targetRange.endInclusive - targetRange.start) * 360f
-                        drawArc(
-                            color = Palette.textTertiary.copy(alpha = 0.5f),
-                            startAngle = startAngle,
-                            sweepAngle = sweepAngle,
-                            useCenter = false,
-                            topLeft = targetTl,
-                            size = targetArcSize,
-                            style = Stroke(width = stroke * 0.6f, cap = StrokeCap.Round),
-                        )
-                    }
-
-                    // Only draw the arc when there's ACTUAL progress. A near-zero round-capped
-                    // arc renders as a full visible dot at 12 o'clock on Android's Canvas (unlike iOS's
-                    // sub-pixel `trim`), which read as the unwanted "dot" on empty / No-Data / Calibrating
-                    // rings the maintainer flagged. Below the threshold we show just the clean full-circle
-                    // track — exactly like the iOS GlowRing's empty state.
-                    if (animFraction > 0.001f) {
-                        // NO glow (#2407). iOS dropped the ring's additive bloom in the Design Reset flat-mockup
-                        // pass; this twin kept a stand-in for it — a 1.5x-stroke arc at alpha 0.45 drawn under the
-                        // crisp one — and never followed. With no RenderEffect blur at minSdk 26 that stand-in has
-                        // HARD edges, so it spilled a quarter-stroke past the track on both sides and a quarter
-                        // past each round cap: on a saturated arc (the gold Charge hero) it read as a misaligned
-                        // double edge rather than a glow. Flat crisp arc only, exactly like iOS GlowRing.
-                        //
-                        // The crisp, solid arc — from 12 o'clock clockwise.
-                        drawArc(
-                            color = color, startAngle = -90f, sweepAngle = sweep, useCenter = false,
-                            topLeft = tl, size = arcSize, style = Stroke(width = stroke, cap = StrokeCap.Round),
-                        )
-                    }
-                },
-        )
+        // A tick scale, flat by design: lit marks take the signal colour at full strength, no bloom (#2407).
+        Canvas(Modifier.fillMaxSize()) {
+            drawTickDial(
+                fraction = animFraction,
+                color = color,
+                track = track,
+                band = lineWidth.toPx(),
+                target = targetRange,
+                targetColor = targetColor,
+            )
+        }
         if (showsLabel) {
             Text(
                 text = format(animValue.toDouble()),
@@ -1135,8 +884,6 @@ fun RecoveryRing(
         // plus the solid gold core dot + micro NOOP wordmark that mark the recovery hero.
         startDeg = -90f,
         spanDeg = 288f,
-        coreDot = Palette.gold,
-        wordmark = "NOOP",
         modifier = modifier,
     )
 }
@@ -1195,67 +942,9 @@ fun ScenicHeroBackground(
     starCount: Int = 40,
     fadesToBase: Boolean = true,
 ) {
-    Box(modifier = modifier.semantics { contentDescription = "" }) {
-        Canvas(modifier = Modifier.matchParentSize()) {
-            val w = size.width
-            val h = size.height
-            if (w <= 0f || h <= 0f) return@Canvas
-
-            // Radial deep blue-black: lit center → near-black edge.
-            drawRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(Palette.scenicCenter, Palette.scenicEdge),
-                    center = Offset(w * 0.5f, h * 0.36f),
-                    radius = maxOf(w, h) * 0.95f,
-                ),
-            )
-
-            // A soft domain-tinted bloom near the top, if a world is named.
-            if (domain != null) {
-                drawRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(domain.glow.copy(alpha = 0.06f), Color.Transparent),
-                        center = Offset(w * 0.5f, h * 0.30f),
-                        radius = maxOf(w, h) * 0.6f,
-                    ),
-                )
-            }
-
-            // Deterministic starfield — fixed positions/sizes so it can't flicker. A night-sky field
-            // only belongs on the dark hero; on the warm-paper light field it reads as dirt, so it's
-            // suppressed there (the radial + domain bloom carry the light hero alone).
-            if (!Palette.isLight) {
-                val wi = maxOf(1, w.toInt())
-                val topBand = maxOf(1, (h * 0.55f).toInt())
-                for (i in 0 until starCount) {
-                    val x = ((i * 73 + 31) % wi).toFloat()
-                    val y = (18 + ((i * 41) % topBand)).toFloat()
-                    val r = if (i % 9 == 0) 1.3f else 0.7f
-                    val alpha = if (i % 5 == 0) 0.34f else 0.18f
-                    drawCircle(
-                        color = Palette.scenicStar.copy(alpha = alpha),
-                        radius = r,
-                        center = Offset(x, y),
-                    )
-                }
-            }
-
-            // Bottom fade so a hero number / card reads cleanly over the field.
-            if (fadesToBase) {
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Transparent,
-                            Palette.scenicEdge.copy(alpha = 0.72f),
-                            Palette.scenicEdge,
-                        ),
-                        startY = h * 0.5f,
-                        endY = h,
-                    ),
-                )
-            }
-        }
-    }
+    // REX is flat: the hero sits on the page colour. [domain], [starCount] and [fadesToBase] stay so the
+    // screens that name them keep compiling.
+    Box(modifier = modifier.background(Palette.scenicEdge).semantics { contentDescription = "" })
 }
 
 // MARK: - ScreenScaffold (ported from Strand/Screens/ScreenScaffold.swift)
@@ -1272,7 +961,7 @@ fun ScreenScaffold(
     // supplies its own compact header (Today, title = null) can pass a smaller value to tighten the
     // gap above its first element — Compose forbids negative padding, so this is how iOS's
     // `.padding(top: -16)` tightening is expressed.
-    topPadding: Dp = 28.dp,
+    topPadding: Dp = Metrics.space16,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     // Optional full-bleed view drawn behind the scroll content at the TOP of the screen (e.g. Today's
@@ -1308,10 +997,10 @@ fun ScreenScaffold(
                 // backdrop paints behind and around the glass, while the scrolling content still stops
                 // clear of the bar. Zero when the overlay is off, so the slot layout is untouched.
                 .padding(
-                    start = 28.dp,
-                    end = 28.dp,
+                    start = Metrics.screenPadding,
+                    end = Metrics.screenPadding,
                     top = topPadding,
-                    bottom = 28.dp + BottomBarStyleStore.barHeightForContent(),
+                    bottom = Metrics.space24 + BottomBarStyleStore.barHeightForContent(),
                 ),
             // #765: one shared inter-card spacing token (was a bare `20.dp`), so the eager + lazy scaffolds
             // and every screen through them keep the SAME uniform gap between top-level cards.
@@ -1409,7 +1098,7 @@ fun LazyScreenScaffold(
     // Mirrors ScreenScaffold: a screen with a scene-backed header (Today-style) can tighten the gap
     // above its first row, and supply leading/trailing header actions + a screen-level scene backdrop.
     // All defaulted, so the existing flat callers (Intelligence) are byte-for-byte untouched.
-    topPadding: Dp = 28.dp,
+    topPadding: Dp = Metrics.space16,
     // The inter-row vertical spacing between top-level items. Defaults to the shared `screenRowSpacing`
     // (20dp) so every existing caller is byte-for-byte untouched; the liquid Today passes a tighter value
     // to match the iOS Today's compact `VStack(spacing: 12)` section rhythm (the maintainer's "iOS is
@@ -1474,7 +1163,7 @@ fun LazyScreenScaffold(
         LazyColumn(
             modifier = listModifier,
             state = listState,
-            contentPadding = PaddingValues(start = 28.dp, top = topPadding, end = 28.dp, bottom = 28.dp),
+            contentPadding = PaddingValues(start = Metrics.screenPadding, top = topPadding, end = Metrics.screenPadding, bottom = Metrics.space24),
             // #765: the shared inter-card spacing token by default (Today/Explore + the eager screens share
             // one uniform card rhythm); a caller may pass a tighter [rowSpacing] (the liquid Today does, for
             // the iOS-compact section rhythm).
@@ -1559,10 +1248,10 @@ fun StepperField(
 fun StepperButton(symbol: String, onClick: () -> Unit, label: String, enabled: Boolean = true) {
     Box(
         modifier = Modifier
-            .size(30.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .size(Metrics.touchTarget)
+            .clip(RoundedCornerShape(Metrics.cornerSm))
             .background(Palette.surfaceInset)
-            .border(1.dp, Palette.hairline, RoundedCornerShape(8.dp))
+            .border(1.dp, Palette.hairlineStrong, RoundedCornerShape(Metrics.cornerSm))
             .clickable(enabled = enabled, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
@@ -1610,7 +1299,7 @@ fun BackupFailureDialog(message: String, onDismiss: () -> Unit) {
         dismissButton = {
             TextButton(onClick = {
                 val clip = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                clip?.setPrimaryClip(ClipData.newPlainText("NOOP backup error", message))
+                clip?.setPrimaryClip(ClipData.newPlainText("REX backup error", message))
                 // Dismiss on copy. Android 13+ shows its own clipboard confirmation, but minSdk here is
                 // 26, and on everything below that a Copy that left the dialog sitting there gave no
                 // sign it had done anything. Dialog buttons conventionally dismiss anyway.

@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -241,12 +240,12 @@ private fun LiveSessionBody(
 
         Spacer(Modifier.weight(1f))
 
-        Button(
+        RexButton(
             onClick = onEnd,
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(vertical = 14.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Palette.statusCritical, contentColor = Palette.surfaceBase,
+                containerColor = Palette.statusCritical, contentColor = Palette.onAccent,
             ),
         ) { Text(uiString(R.string.l10n_live_session_screen_end_session_8c0f4c33), style = NoopType.headline) }
     }
@@ -473,12 +472,12 @@ private fun LiveSessionSummary(
 
         Spacer(Modifier.height(12.dp))
 
-        Button(
+        RexButton(
             onClick = onDone,
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(vertical = 14.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Palette.accent, contentColor = Palette.surfaceBase,
+                containerColor = Palette.accent, contentColor = Palette.onAccent,
             ),
         ) { Text(uiString(R.string.l10n_live_session_screen_done_e9b450d1), style = NoopType.headline) }
     }

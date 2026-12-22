@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -75,7 +73,7 @@ fun BodyClockDialCard(
     val alignment = alignmentText(offsetHours)
     // Resolved outside the Canvas: rememberVectorPainter is a composable and cannot be called in a
     // DrawScope.
-    val bedPainter = rememberVectorPainter(Icons.Filled.Bedtime)
+    val bedPainter = rememberVectorPainter(RexIcons.Moon)
     val dialLabel = uiString(R.string.l10n_body_clock_dial_card_body_clock_dial_03cdbc31)
 
     NoopCard(tint = hue) {

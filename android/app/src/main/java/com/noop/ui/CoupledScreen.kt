@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,7 +31,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -82,7 +79,7 @@ private const val COUPLED_NO_DATA = "No Data"
 // a translucent near-black that floats over the day-of-sky so the vessel + white count-up numbers stay
 // crisp — the card does the contrast work, not a muted sky. heroFill = rgba(13,14,20,.80), stroke
 // white@0.11, radius 26. Mirrors the iOS LiquidTodayView heroCard.
-private val LIQUID_HERO_RADIUS: Dp = 26.dp
+private val LIQUID_HERO_RADIUS: Dp = Metrics.cardRadius
 
 @Composable
 fun CoupledScreen(
@@ -245,7 +242,7 @@ fun CoupledScreen(
             // The brief quotes the footer with the brand word, but the hard legal / anonymity rule wins over
             // the illustrative copy: this keeps the exact intent without the branding word. Byte-identical to
             // the Swift footer caption.
-            "A classic one-glance read of NOOP's own scores. Same data, different lens.",
+            uiString(R.string.coupled_footer),
             style = NoopType.footnote,
             color = Palette.textTertiary,
             modifier = Modifier.padding(top = 4.dp),
@@ -396,9 +393,8 @@ private fun HeroCentre(recovery: Double?, readinessLevel: ReadinessEngine.Level)
             CountUpText(
                 value = recovery,
                 format = { "${it.roundToInt()}%" },
-                style = NoopType.number(56f, weight = FontWeight.Bold)
-                    .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
-                color = Color.White,
+                style = NoopType.number(56f),
+                color = Palette.textPrimary,
                 modifier = Modifier.clearAndSetSemantics {},
             )
         } else {
@@ -416,7 +412,7 @@ private fun HeroCentre(recovery: Double?, readinessLevel: ReadinessEngine.Level)
 private fun ReadinessPill(word: String, level: ReadinessEngine.Level) {
     val tint = readinessTint(level)
     Text(
-        word.uppercase(),
+        word,
         style = NoopType.overline,
         color = tint,
         modifier = Modifier
@@ -456,7 +452,7 @@ private fun StrainCard(dayStrain21: Double?, recovery: Double?, calories: Double
             ) {
                 if (dayStrain21 != null) {
                     val strainFrac = (dayStrain21 / COUPLED_STRAIN_OUT_OF).coerceIn(0.0, 1.0)
-                    Text(strainBandWord(dayStrain21 / COUPLED_STRAIN_OUT_OF), style = NoopType.overline, color = Palette.effortColor)
+                    Text(strainBandWord(dayStrain21 / COUPLED_STRAIN_OUT_OF).lowercase().replaceFirstChar { it.uppercase() }, style = NoopType.overline, color = Palette.effortColor)
                     Spacer(Modifier.size(4.dp))
                     Box(modifier = Modifier.size(148.dp), contentAlignment = Alignment.Center) {
                         LiquidVessel(
@@ -468,9 +464,8 @@ private fun StrainCard(dayStrain21: Double?, recovery: Double?, calories: Double
                         CountUpText(
                             value = dayStrain21,
                             format = { String.format(Locale.US, "%.1f", it) },
-                            style = NoopType.number(30f, weight = FontWeight.Bold)
-                                .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
-                            color = Color.White,
+                            style = NoopType.number(30f),
+                            color = Palette.textPrimary,
                             modifier = Modifier.clearAndSetSemantics {},
                         )
                     }
@@ -524,7 +519,7 @@ private fun OptimalStat(title: String, recovery: Double?) {
         // ONE of the four visible and fails the gate. Localising a single stat title while its three
         // siblings stay hardcoded would be the wrong fix for a parity PR; the four of them are one
         // pre-existing gap and belong to one change.
-        Text(title.uppercase(), style = NoopType.overline, color = Palette.textSecondary)
+        Text(title, style = NoopType.overline, color = Palette.textSecondary)
         // Deliberately the same bare Text as [HeroStat]'s value, with no maxLines. Swift shrinks this
         // (lineLimit(1).minimumScaleFactor(0.6)) but so does its heroStat, and Android's HeroStat does
         // neither - so that divergence belongs to all four coupled stats, not to this one. Adding a
@@ -549,7 +544,7 @@ private fun HeroStat(title: String, value: String, tint: Color) {
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(title.uppercase(), style = NoopType.overline, color = Palette.textSecondary)
+        Text(title, style = NoopType.overline, color = Palette.textSecondary)
         Text(value, style = NoopType.number(20f), color = tint)
     }
 }
@@ -598,9 +593,8 @@ private fun SleepCard(
                     CountUpText(
                         value = sleepPerformance,
                         format = { it.roundToInt().toString() },
-                        style = NoopType.number(26f, weight = FontWeight.Bold)
-                            .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
-                        color = Color.White,
+                        style = NoopType.number(26f),
+                        color = Palette.textPrimary,
                         modifier = Modifier.clearAndSetSemantics {},
                     )
                 }
@@ -623,7 +617,7 @@ private fun SleepCard(
             }
 
             Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                RexIcons.Chevron,
                 contentDescription = null,
                 tint = Palette.textTertiary,
                 modifier = Modifier.size(18.dp),

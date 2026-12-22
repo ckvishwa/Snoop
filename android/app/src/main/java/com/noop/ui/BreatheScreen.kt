@@ -21,24 +21,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Air
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.automirrored.outlined.VolumeOff
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -59,7 +52,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -196,7 +188,7 @@ private const val REDUCED_STEADY_ORB = 0.5f
 // translucent near-black (mock rgba(13,14,20,.80)) so it floats over the day-of-sky and the vessel + white
 // count-up read crisp on it; radius 26 + a white@0.11 hairline give the frosted-glass edge. Declared here
 // (not shared from Today) because the Today copies are file-private — same values, kept in lockstep.
-private val LIQUID_HERO_RADIUS = 26.dp
+private val LIQUID_HERO_RADIUS = Metrics.cardRadius
 
 /** The three biofeedback layers as a mode switch (mirrors BreathingView.Mode). */
 private enum class BreatheMode {
@@ -570,7 +562,7 @@ fun BreatheScreen(viewModel: AppViewModel) {
                         enabled = pace !is PaceSelection.Resonance || proto != null,
                     ) {
                         Icon(
-                            Icons.Filled.Info,
+                            RexIcons.InfoCircle,
                             contentDescription = uiString(R.string.l10n_breathe_screen_protocol_info_c1d2e3f4),
                             tint = Palette.textSecondary,
                             modifier = Modifier.size(18.dp),
@@ -612,11 +604,10 @@ fun BreatheScreen(viewModel: AppViewModel) {
                     ) {
                         Text(
                             bpm?.toString() ?: "—",
-                            style = NoopType.number(40f, weight = FontWeight.Bold)
-                                .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
-                            color = Color.White,
+                            style = NoopType.number(40f),
+                            color = Palette.textPrimary,
                         )
-                        Text("BPM", style = NoopType.footnote.copy(letterSpacing = 0.8.sp), color = Palette.textTertiary)
+                        Text("bpm", style = NoopType.footnote, color = Palette.textTertiary)
                     }
                 }
 
@@ -675,28 +666,28 @@ fun BreatheScreen(viewModel: AppViewModel) {
 
         // Controls.
         Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap), modifier = Modifier.fillMaxWidth()) {
-            Button(
+            RexButton(
                 onClick = { if (running) stopSession() else startSession() },
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (running) Palette.statusCritical else Palette.accent,
-                    contentColor = Palette.surfaceBase,
+                    contentColor = Palette.onAccent,
                 ),
             ) {
                 Icon(
-                    if (running) Icons.Filled.Stop else Icons.Filled.PlayArrow,
+                    if (running) Icons.Outlined.Stop else Icons.Outlined.PlayArrow,
                     contentDescription = null,
                     modifier = Modifier.padding(end = 6.dp),
                 )
                 Text(if (running) "Stop session" else "Start session", style = NoopType.headline)
             }
 
-            OutlinedButton(
+            RexOutlinedButton(
                 onClick = { viewModel.buzz(loops = 1) },
                 enabled = live.bonded,
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.accent),
             ) {
-                Icon(Icons.Filled.GraphicEq, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                Icon(RexIcons.WaveSawTool, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
                 Text(uiString(R.string.l10n_breathe_screen_test_buzz_deeab5ae), style = NoopType.body)
             }
         }
@@ -718,7 +709,7 @@ fun BreatheScreen(viewModel: AppViewModel) {
             NoopCard(padding = 14.dp, tint = Palette.restColor) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        Icons.Filled.Air,
+                        RexIcons.Wind,
                         contentDescription = null,
                         tint = Palette.restBright,
                         modifier = Modifier.size(16.dp).padding(end = 8.dp),
@@ -789,7 +780,7 @@ fun BreatheScreen(viewModel: AppViewModel) {
 private fun AudioCueToggle(checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Icon(
-            if (checked) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+            if (checked) Icons.AutoMirrored.Outlined.VolumeUp else Icons.AutoMirrored.Outlined.VolumeOff,
             contentDescription = null,
             tint = if (checked) Palette.restBright else Palette.textTertiary,
             modifier = Modifier.size(16.dp).padding(end = 10.dp),
@@ -933,7 +924,7 @@ private fun HapticHint() {
             .padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(Icons.Filled.GraphicEq, contentDescription = null, tint = Palette.statusWarning)
+        Icon(RexIcons.WaveSawTool, contentDescription = null, tint = Palette.statusWarning)
         Text(
             uiString(R.string.l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684),
             style = NoopType.footnote, color = Palette.textSecondary,
@@ -1026,7 +1017,7 @@ private fun StressCheckInCard(onBreatheNow: () -> Unit) {
     NoopCard(tint = Palette.restColor) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Air, contentDescription = null, tint = Palette.restBright,
+                Icon(RexIcons.Wind, contentDescription = null, tint = Palette.restBright,
                     modifier = Modifier.size(16.dp).padding(end = 8.dp))
                 Overline("Stress check-in")
                 Spacer(Modifier.weight(1f))
@@ -1040,13 +1031,13 @@ private fun StressCheckInCard(onBreatheNow: () -> Unit) {
                 Text(it, style = NoopType.footnote, color = Palette.textTertiary)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                Button(
+                RexButton(
                     onClick = { StressNudgeCenter.dismiss(); onBreatheNow() },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Palette.accent, contentColor = Palette.surfaceBase),
+                        containerColor = Palette.accent, contentColor = Palette.onAccent),
                     modifier = Modifier.weight(1f),
                 ) { Text(uiString(R.string.l10n_breathe_screen_breathe_now_98d6c341), style = NoopType.headline) }
-                OutlinedButton(
+                RexOutlinedButton(
                     onClick = { StressNudgeCenter.dismiss() },
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.textSecondary),
                 ) { Text(uiString(R.string.l10n_breathe_screen_not_now_e4571490), style = NoopType.body) }
@@ -1167,12 +1158,12 @@ private fun ResonanceMode(
                         StatePill("Live", tone = StrandTone.Accent, pulsing = true)
                     }
                     ProgressBar(sweepProgress.toFloat())
-                    OutlinedButton(
+                    RexOutlinedButton(
                         onClick = { sweeping = false },
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.statusCritical),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                        Icon(Icons.Outlined.Stop, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
                         Text(uiString(R.string.l10n_breathe_screen_stop_sweep_55299cf9), style = NoopType.body)
                     }
                 }
@@ -1181,21 +1172,21 @@ private fun ResonanceMode(
             // Start controls.
             NoopCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(
+                    RexButton(
                         onClick = { quick = false; result = null; sweeping = true },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Palette.accent, contentColor = Palette.surfaceBase),
+                            containerColor = Palette.accent, contentColor = Palette.onAccent),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Icon(Icons.Filled.GraphicEq, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                        Icon(RexIcons.WaveSawTool, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
                         Text(uiString(R.string.l10n_breathe_screen_full_sweep_13_min_08e01d2c), style = NoopType.headline)
                     }
-                    OutlinedButton(
+                    RexOutlinedButton(
                         onClick = { quick = true; result = null; sweeping = true },
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.accent),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Icon(Icons.Filled.Bolt, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                        Icon(RexIcons.Bolt, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
                         Text(uiString(R.string.l10n_breathe_screen_quick_sweep_7_min_5d58f88d), style = NoopType.body)
                     }
                     Text(
@@ -1389,7 +1380,7 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
                     Row(verticalAlignment = Alignment.Bottom,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(bpm?.toString() ?: "—", style = NoopType.number(48f), color = Palette.metricRose)
-                        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null,
+                        Icon(Icons.AutoMirrored.Outlined.ArrowForward, contentDescription = null,
                             tint = Palette.textTertiary, modifier = Modifier.padding(bottom = 8.dp))
                         Column {
                             Text("target", style = NoopType.footnote, color = Palette.textTertiary)
@@ -1401,13 +1392,13 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
                         Text(uiString(R.string.l10n_breathe_screen_started_at_it_bpm_the_rhythm_dda6a573, it),
                             style = NoopType.footnote, color = Palette.textTertiary)
                     }
-                    Button(
+                    RexButton(
                         onClick = { running = false },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Palette.statusCritical, contentColor = Palette.surfaceBase),
+                            containerColor = Palette.statusCritical, contentColor = Palette.onAccent),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                        Icon(Icons.Outlined.Stop, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
                         Text(uiString(R.string.l10n_breathe_screen_stop_9e253470), style = NoopType.headline)
                     }
                 }
@@ -1415,17 +1406,17 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
         } else {
             NoopCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(
+                    RexButton(
                         onClick = {
                             startHr = bpm; outcome = null; didNotFall = false; targetBpm = null
                             running = true
                         },
                         enabled = canRun,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Palette.accent, contentColor = Palette.surfaceBase),
+                            containerColor = Palette.accent, contentColor = Palette.onAccent),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Icon(Icons.Filled.Favorite, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                        Icon(RexIcons.Heart, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
                         Text(uiString(R.string.l10n_breathe_screen_calm_me_3_min_11250c77), style = NoopType.headline)
                     }
                     when {
@@ -1447,7 +1438,7 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
                     Row(verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Icon(
-                            if (didNotFall) Icons.Filled.Remove else Icons.Filled.Check,
+                            if (didNotFall) Icons.Outlined.Remove else Icons.Outlined.Check,
                             contentDescription = null,
                             tint = if (didNotFall) Palette.textTertiary else Palette.statusPositive,
                             modifier = Modifier.size(16.dp),

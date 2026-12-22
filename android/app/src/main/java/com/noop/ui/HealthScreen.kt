@@ -7,8 +7,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,12 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.CompareArrows
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Sync
 import android.widget.Toast
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -53,7 +45,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -329,7 +320,7 @@ private fun SyncStatusSection(vm: AppViewModel, onSyncNow: () -> Unit) {
                 // otherwise. (Total pending records are unknowable from the protocol, so no progress %.)
                 NoopButton(
                     text = if (live.backfilling) "Syncing…" else "Sync now",
-                    leadingIcon = Icons.Filled.Sync,
+                    leadingIcon = RexIcons.Refresh,
                     kind = NoopButtonKind.Secondary,
                     fullWidth = true,
                     enabled = canSync,
@@ -388,14 +379,14 @@ private fun RecordsAndSourcesSection(
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         SectionHeader("Records & sources", overline = "On this phone")
         RecordRow(
-            icon = Icons.AutoMirrored.Filled.MenuBook,
+            icon = RexIcons.Notebook,
             tint = Palette.metricCyan,
             title = uiString(R.string.l10n_health_screen_lab_book_f966c140),
             subtitle = "Your bloods, BP and body numbers. Kept private here.",
             onClick = onOpenLabBook,
         )
         RecordRow(
-            icon = Icons.AutoMirrored.Filled.CompareArrows,
+            icon = RexIcons.ArrowsLeftRight,
             tint = Palette.accent,
             title = uiString(R.string.l10n_health_screen_your_data_fused_a740fd4a),
             subtitle = "The best-sourced number per metric, across your bands.",
@@ -446,7 +437,7 @@ private fun RecordRow(
                 Text(subtitle, style = NoopType.footnote, color = Palette.textTertiary)
             }
             Icon(
-                Icons.Filled.ChevronRight,
+                RexIcons.Chevron,
                 contentDescription = null,
                 tint = Palette.textTertiary,
                 modifier = Modifier.size(18.dp),
@@ -733,14 +724,14 @@ private fun FitnessAgeSection(vm: AppViewModel, days: List<DailyMetric>, profile
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
                 ) {
-                    Icon(Icons.Filled.MonitorHeart, contentDescription = null,
+                    Icon(RexIcons.Heartbeat, contentDescription = null,
                         tint = Palette.metricCyan, modifier = Modifier.size(16.dp))
                     Text(
                         uiString(R.string.l10n_health_screen_add_your_waist_for_a_more_accurate_vo_max_829f5e1e),
                         style = NoopType.footnote, color = Palette.textSecondary,
                         modifier = Modifier.weight(1f),
                     )
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
+                    Icon(RexIcons.Chevron, contentDescription = null,
                         tint = Palette.textTertiary, modifier = Modifier.size(16.dp))
                 }
             }
@@ -880,7 +871,7 @@ private fun VitalityHero(
 // The frosted translucent-black hero-card wrapper (mock rgba(13,14,20,.80), radius 26, white@0.11
 // hairline) that floats the hero over the day-of-sky so the vessel + white count-up stay crisp — the
 // card does the contrast work, not a muted sky. Byte-matched to the Today pilot's LIQUID_HERO_* values.
-private val HEALTH_HERO_RADIUS: Dp = 26.dp
+private val HEALTH_HERO_RADIUS: Dp = Metrics.cardRadius
 
 /** Wrap a hero's content in the frosted liquid glass surface so it floats over the sky backdrop. Applied
  *  to the HERO cards only (Fitness Age, Vitality), matching the pilot's heroCard: the content sits DIRECTLY
@@ -928,9 +919,8 @@ private fun HealthHeroVessel(
         CountUpText(
             value = value,
             format = format,
-            style = NoopType.number(numberSp, weight = FontWeight.Bold)
-                .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
-            color = Color.White,
+            style = NoopType.number(numberSp),
+            color = Palette.textPrimary,
             modifier = Modifier.clearAndSetSemantics {},
         )
     }
@@ -1154,7 +1144,7 @@ private fun FitnessReadinessCard(
                             } else {
                                 IconButton(onClick = onRefresh, modifier = Modifier.size(28.dp)) {
                                     Icon(
-                                        Icons.Filled.Refresh,
+                                        RexIcons.Refresh,
                                         contentDescription = uiString(R.string.l10n_health_screen_refresh_fitness_age_now_85fc516f),
                                         tint = Palette.accent,
                                     )
@@ -1451,7 +1441,7 @@ private fun HeartRateSection(vm: AppViewModel, hrMax: Int) {
                     zone = if (hasLiveHr) "Z$zone" else "—",
                     percentMax = if (hasLiveHr) "${(fraction * 100).roundToInt()}%" else "—",
                     maxHr = "$hrMax",
-                    state = if (hasLiveHr) "STREAMING" else "IDLE",
+                    state = if (hasLiveHr) "Streaming" else "Idle",
                 )
             }
             }
@@ -1690,7 +1680,7 @@ private fun VitalTile(
             Text(
                 text = value,
                 style = NoopType.tileValueLarge,
-                color = accent,
+                color = Palette.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

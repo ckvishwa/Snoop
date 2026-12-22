@@ -22,11 +22,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -120,7 +117,7 @@ object RhythmConsent {
         "Variation is normal and often benign" to
             "Beat-to-beat timing varies for many ordinary reasons: breathing, movement, an imperfect optical reading, or the occasional extra or skipped beat that most healthy people have.",
         "It is not a substitute for a professional" to
-            "If you feel unwell or are worried about your heart, contact a qualified professional; in an emergency, your local emergency service. Do not rely on NOOP.",
+            "If you feel unwell or are worried about your heart, contact a qualified professional; in an emergency, your local emergency service. Do not rely on REX.",
         "Everything stays on your device" to
             "All of this is computed on your own device from data you already have. No heartbeat data leaves it.",
     )
@@ -182,7 +179,7 @@ fun RhythmConsentGate(
                 )
             }
             Spacer(Modifier.height(12.dp))
-            Button(
+            RexButton(
                 onClick = onAccept,
                 enabled = checked,
                 modifier = Modifier.fillMaxWidth(),
@@ -261,7 +258,7 @@ private fun RhythmVisualization(
         trailing = if (onClose != null) {
             {
                 IconButton(onClick = onClose) {
-                    Icon(Icons.Filled.Close, contentDescription = uiString(R.string.l10n_rhythm_screen_close_rhythm_e0239fa8), tint = Palette.textTertiary)
+                    Icon(Icons.Outlined.Close, contentDescription = uiString(R.string.l10n_rhythm_screen_close_rhythm_e0239fa8), tint = Palette.textTertiary)
                 }
             }
         } else {
@@ -344,9 +341,9 @@ private fun StatusChip(label: RhythmRegularity) {
     // Calm, non-alarm icons: a check for steady, a heart for any variation (never a warning triangle),
     // an info glyph when unread. No red, no alarm (§11).
     val icon = when (label) {
-        RhythmRegularity.STEADY -> Icons.Filled.CheckCircle
-        RhythmRegularity.OCCASIONAL_ECTOPY, RhythmRegularity.VARIED -> Icons.Filled.Favorite
-        RhythmRegularity.UNREADABLE -> Icons.Filled.Info
+        RhythmRegularity.STEADY -> Icons.Outlined.CheckCircle
+        RhythmRegularity.OCCASIONAL_ECTOPY, RhythmRegularity.VARIED -> RexIcons.Heart
+        RhythmRegularity.UNREADABLE -> RexIcons.InfoCircle
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -539,7 +536,7 @@ private fun RhythmDisclaimerNote() {
             verticalAlignment = Alignment.Top,
         ) {
             Icon(
-                Icons.Filled.Info,
+                RexIcons.InfoCircle,
                 contentDescription = null,
                 tint = Palette.textTertiary,
                 modifier = Modifier.size(18.dp),

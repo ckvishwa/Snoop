@@ -18,16 +18,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Vibration
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -62,9 +58,9 @@ import kotlin.math.min
 // With no strap bonded it still works as a big glanceable visual timer (no haptics).
 
 private enum class IntervalPhase(val label: String) {
-    Work("WORK"),
-    Rest("REST"),
-    Done("DONE"),
+    Work("Work"),
+    Rest("Rest"),
+    Done("Done"),
 }
 
 /**
@@ -258,7 +254,7 @@ fun IntervalsScreen(vm: AppViewModel) {
                             stops = phaseStops,
                             tipColor = phaseColor,
                             numberText = if (isFinished) "✓" else remaining.toString(),
-                            captionText = if (isFinished) "SESSION DONE" else "SECONDS",
+                            captionText = if (isFinished) "Session done" else "seconds",
                             diameter = 240.dp,
                             lineWidth = 18.dp,
                         )
@@ -269,7 +265,7 @@ fun IntervalsScreen(vm: AppViewModel) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Button(
+                        RexButton(
                             onClick = {
                                 if (isFinished) resetToStart()
                                 toggleRunning()
@@ -277,11 +273,11 @@ fun IntervalsScreen(vm: AppViewModel) {
                             modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Palette.accent,
-                                contentColor = Palette.surfaceBase,
+                                contentColor = Palette.onAccent,
                             ),
                         ) {
                             Icon(
-                                if (running) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                if (running) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
                                 contentDescription = null,
                                 modifier = Modifier.padding(end = 6.dp),
                             )
@@ -290,7 +286,7 @@ fun IntervalsScreen(vm: AppViewModel) {
                                 style = NoopType.headline,
                             )
                         }
-                        OutlinedButton(
+                        RexOutlinedButton(
                             onClick = {
                                 running = false
                                 resetToStart()
@@ -302,7 +298,7 @@ fun IntervalsScreen(vm: AppViewModel) {
                             ),
                         ) {
                             Icon(
-                                Icons.Filled.Refresh,
+                                RexIcons.Refresh,
                                 contentDescription = null,
                                 modifier = Modifier.padding(end = 6.dp),
                             )
@@ -317,7 +313,7 @@ fun IntervalsScreen(vm: AppViewModel) {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
-                                Icons.Filled.Vibration,
+                                Icons.Outlined.Vibration,
                                 contentDescription = null,
                                 tint = Palette.textTertiary,
                                 modifier = Modifier.size(14.dp),
@@ -476,7 +472,7 @@ private fun OverviewStat(
     color: Color,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(label.uppercase(), style = NoopType.footnote, color = Palette.textTertiary)
+        Text(label, style = NoopType.footnote, color = Palette.textTertiary)
         Text(value, style = NoopType.number(18f), color = color, maxLines = 1)
     }
 }
@@ -535,14 +531,14 @@ private fun ConfigStepper(
         }
         Spacer(Modifier.width(12.dp))
         StepperButton(
-            icon = Icons.Filled.Remove,
+            icon = Icons.Outlined.Remove,
             description = "Decrease $title",
             enabled = enabled && value > range.first,
             tint = tint,
         ) { onChange((value - step).coerceIn(range.first, range.last)) }
         Spacer(Modifier.width(8.dp))
         StepperButton(
-            icon = Icons.Filled.Add,
+            icon = RexIcons.Add,
             description = "Increase $title",
             enabled = enabled && value < range.last,
             tint = tint,
@@ -558,12 +554,10 @@ private fun StepperButton(
     tint: Color,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(10.dp)
     val content = if (enabled) tint else Palette.textTertiary.copy(alpha = Palette.disabledOpacity)
-    OutlinedButton(
+    RexOutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        shape = shape,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
         colors = ButtonDefaults.outlinedButtonColors(
             contentColor = content,

@@ -134,7 +134,7 @@ fun parseInline(s: String, color: Color): AnnotatedString = buildAnnotatedString
             c == '*' && emphasisOpensAt(s, i) -> emitUntil("*", SpanStyle(fontStyle = FontStyle.Italic))
             c == '_' && (i + 1 >= n || s[i + 1] != '_') && emphasisOpensAt(s, i) ->
                 emitUntil("_", SpanStyle(fontStyle = FontStyle.Italic))
-            c == '`' -> emitUntil("`", SpanStyle(fontFamily = FontFamily.Monospace))
+            c == '`' -> emitUntil("`", SpanStyle(fontFamily = NoopType.mono.fontFamily))
             else -> false
         }
         if (!handled) { append(c); i++ }

@@ -26,38 +26,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.CompareArrows
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.Air
-import androidx.compose.material.icons.filled.Alarm
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Bedtime
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.CloudSync
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.HealthAndSafety
-import androidx.compose.material.icons.filled.Hexagon
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Insights
-import androidx.compose.material.icons.filled.MonitorHeart
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material.icons.automirrored.filled.Rule
-import androidx.compose.material.icons.filled.Sensors
-import androidx.compose.material.icons.filled.BatteryStd
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Spa
-import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.Timeline
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.WaterDrop
-import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.Sensors
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -80,6 +51,11 @@ import com.noop.R
 import com.noop.analytics.FusionSource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
@@ -134,76 +110,76 @@ internal enum class Destination(
     val icon: ImageVector,
 ) {
     // Group: Today
-    Today("today", R.string.nav_today, Icons.Filled.Home),
-    Intelligence("intelligence", R.string.nav_intelligence, Icons.Filled.Psychology),
+    Today("today", R.string.nav_today, RexIcons.Home),
+    Intelligence("intelligence", R.string.nav_intelligence, RexIcons.Affiliate),
     // Optional, default-OFF (task #43): the Coupled view (WHOOP-style day read). Reached ONLY via the
     // Today dashboard "Coupled view" card tap-through, so it is deliberately NOT in any [DrawerGroup].
-    CoupledView("coupled_view", R.string.nav_coupled_view, Icons.Filled.Hexagon),
+    CoupledView("coupled_view", R.string.nav_coupled_view, RexIcons.Timeline),
 
     // Group: Live
-    Live("live", R.string.nav_live, Icons.Filled.FavoriteBorder),
-    Intervals("intervals", R.string.nav_intervals, Icons.Filled.Timeline),
+    Live("live", R.string.nav_live, RexIcons.Heartbeat),
+    Intervals("intervals", R.string.nav_intervals, RexIcons.Stopwatch),
 
     // Group: Recovery
-    Sleep("sleep", R.string.nav_sleep, Icons.Filled.Bedtime),
-    Breathe("breathe", R.string.nav_breathe, Icons.Filled.Air),
-    Stress("stress", R.string.nav_stress, Icons.Filled.Spa),
+    Sleep("sleep", R.string.nav_sleep, RexIcons.Sleep),
+    Breathe("breathe", R.string.nav_breathe, RexIcons.Wind),
+    Stress("stress", R.string.nav_stress, RexIcons.WaveSawTool),
 
     // Group: Activity
-    Workouts("workouts", R.string.nav_workouts, Icons.Filled.FitnessCenter),
-    Trends("trends", R.string.nav_trends, Icons.AutoMirrored.Filled.TrendingUp),
+    Workouts("workouts", R.string.nav_workouts, RexIcons.Run),
+    Trends("trends", R.string.nav_trends, RexIcons.Trends),
 
     // Group: Insight
-    Coach("coach", R.string.nav_coach, Icons.Filled.AutoAwesome),
+    Coach("coach", R.string.nav_coach, RexIcons.Coach),
     // Coach settings (#2243), reached ONLY from the strip on the Coach page, so like [CoupledView]
     // it is deliberately absent from every [DrawerGroup]: the drawer groups mirror the iOS More list
     // one-for-one, and the iOS twin hangs off Coach in the same way.
-    CoachSettings("coach_settings", R.string.coach_settings, Icons.Filled.Tune),
-    InsightsHub("insights_hub", R.string.nav_insights_hub, Icons.Filled.Insights),
-    Insights("insights", R.string.nav_insights, Icons.Filled.Insights),
-    Explore("explore", R.string.nav_explore, Icons.Filled.Explore),
-    Compare("compare", R.string.nav_compare, Icons.AutoMirrored.Filled.CompareArrows),
+    CoachSettings("coach_settings", R.string.coach_settings, RexIcons.Adjust),
+    InsightsHub("insights_hub", R.string.nav_insights_hub, RexIcons.Bulb),
+    Insights("insights", R.string.nav_insights, RexIcons.Flask),
+    Explore("explore", R.string.nav_explore, RexIcons.Compass),
+    Compare("compare", R.string.nav_compare, RexIcons.ArrowsLeftRight),
 
     // Group: Health
-    Health("health", R.string.nav_health, Icons.Filled.MonitorHeart),
-    Hydration("hydration", R.string.nav_hydration, Icons.Filled.WaterDrop),
-    VitalSigns("vital_signs", R.string.nav_vital_signs, Icons.Filled.HealthAndSafety),
-    VitalSignsDetail("vital_detail/{key}", R.string.nav_vital_signs, Icons.Filled.HealthAndSafety),
-    LabBook("lab_book", R.string.nav_lab_book, Icons.Filled.HealthAndSafety),
-    Rhythm("rhythm", R.string.nav_rhythm, Icons.Filled.MonitorHeart),
-    AppleHealth("apple_health", R.string.nav_apple_health, Icons.Filled.HealthAndSafety),
+    Health("health", R.string.nav_health, RexIcons.Heart),
+    Hydration("hydration", R.string.nav_hydration, RexIcons.Droplet),
+    VitalSigns("vital_signs", R.string.nav_vital_signs, RexIcons.Lungs),
+    VitalSignsDetail("vital_detail/{key}", R.string.nav_vital_signs, RexIcons.Lungs),
+    LabBook("lab_book", R.string.nav_lab_book, RexIcons.Notebook),
+    Rhythm("rhythm", R.string.nav_rhythm, RexIcons.ActivityHeartbeat),
+    AppleHealth("apple_health", R.string.nav_apple_health, RexIcons.Apple),
 
     // Group: System
-    Automations("automations", R.string.nav_automations, Icons.Filled.Bolt),
+    Automations("automations", R.string.nav_automations, RexIcons.Bolt),
     // "Alarms" is the ONE alarm surface (#766): the phone-based Wake Window (light-sleep detection with a
     // guaranteed OS backup), the strap's own firmware wake-alarm, and the wind-down reminder, all in one
     // place. Previously "Wake Window" (#730), but the strap alarm moved in from Automations so the broader
     // name fits. Route id stays "smart_alarm" (display string only).
-    SmartAlarm("smart_alarm", R.string.nav_alarms, Icons.Filled.Alarm),
-    Devices("devices", R.string.nav_devices, Icons.Filled.Sensors),
+    SmartAlarm("smart_alarm", R.string.nav_alarms, RexIcons.Alarm),
+    Devices("devices", R.string.nav_devices, RexIcons.DeviceWatch),
     // The plain 4.0 vs 5.0/MG capability grid — what NOOP reads live off each strap vs import-only.
-    NoopLimitations("noop_limitations", R.string.nav_noop_limitations, Icons.AutoMirrored.Filled.Rule),
-    DataSources("data_sources", R.string.nav_data_sources, Icons.Filled.Storage),
-    BackupSync("backup_sync", R.string.nav_backup_sync, Icons.Filled.CloudSync),
-    FusedRecord("fused_record", R.string.nav_fused_record, Icons.AutoMirrored.Filled.CompareArrows),
-    Notifications("notifications", R.string.nav_notifications, Icons.Filled.Notifications),
-    PowerSaving("power_saving", R.string.nav_power_saving, Icons.Filled.BatteryStd),
-    Settings("settings", R.string.nav_settings, Icons.Filled.Settings),
+    NoopLimitations("noop_limitations", R.string.nav_noop_limitations, RexIcons.InfoCircle),
+    DataSources("data_sources", R.string.nav_data_sources, RexIcons.PlugConnected),
+    BackupSync("backup_sync", R.string.nav_backup_sync, RexIcons.Refresh),
+    FusedRecord("fused_record", R.string.nav_fused_record, RexIcons.LayersIntersect),
+    Notifications("notifications", R.string.nav_notifications, RexIcons.Bell),
+    PowerSaving("power_saving", R.string.nav_power_saving, RexIcons.BatteryEco),
+    Settings("settings", R.string.nav_settings, RexIcons.Settings),
     // Experimental and intentionally absent from More: reachable only through Settings > Advanced.
-    SelfHostedPush("self_hosted_push", R.string.nav_self_hosted_push, Icons.Filled.CloudSync),
+    SelfHostedPush("self_hosted_push", R.string.nav_self_hosted_push, RexIcons.Refresh),
     // Nested Settings destination shared by the Settings row and a blank WHOOP 4.0 Steps tile (#1515).
     // Deliberately absent from [drawerGroups]: it is contextual, not another top-level More item.
     StepsCalibration(
         "steps_calibration",
         R.string.l10n_settings_screen_steps_estimate_ce7a604d,
-        Icons.Filled.Tune,
+        RexIcons.Adjust,
     ),
-    TestCentre("test_centre", R.string.nav_test_centre, Icons.Filled.BugReport),
-    GroundTruthCollector("ground_truth_collector", R.string.ground_truth_title, Icons.Filled.Sensors),
+    TestCentre("test_centre", R.string.nav_test_centre, RexIcons.TestPipe),
+    GroundTruthCollector("ground_truth_collector", R.string.ground_truth_title, RexIcons.Activity),
 
     // The "More" tab: its own navigated page (mirroring the iOS More tab) that hosts the full
     // grouped destination list. It is NOT itself in any [DrawerGroup] — it's the door to them.
-    More("more", R.string.nav_more, Icons.Filled.MoreHoriz);
+    More("more", R.string.nav_more, RexIcons.More);
 
     companion object {
         /** Resolve the destination owning the current back-stack route (defaults to Today). */
@@ -342,7 +318,7 @@ internal fun barCollapseFraction(hidden: Boolean, reduceMotion: Boolean): Float 
  */
 object BottomBarStyleStore {
     /** True = the overlay bar (glass over the screen's own backdrop). False = the reserved slot. */
-    var overlay by mutableStateOf(true)
+    var overlay by mutableStateOf(false)
         private set
 
     /**
@@ -481,7 +457,7 @@ object BottomBarStyleStore {
 
     fun load(ctx: Context) {
         val prefs = NoopPrefs.of(ctx.applicationContext)
-        overlay = prefs.getBoolean(NoopPrefs.KEY_OVERLAY_BOTTOM_BAR, true)
+        overlay = prefs.getBoolean(NoopPrefs.KEY_OVERLAY_BOTTOM_BAR, false)
         autoHide = prefs.getBoolean(NoopPrefs.KEY_BOTTOM_BAR_AUTO_HIDE, true)
         coachEnabled = NoopPrefs.coachEnabled(ctx.applicationContext)
         // Both are read through the same clamps the setters use, so a hand-edited or downgraded pref
@@ -834,7 +810,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                             showQuickActions = false
                             showUpdatesInbox = true
                         },
-                        icon = { Icon(Icons.Filled.Notifications, contentDescription = null) },
+                        icon = { Icon(RexIcons.Bell, contentDescription = null) },
                         label = { Text(uiString(R.string.l10n_app_root_updates_c76d1807), style = NoopType.body) },
                         badge = {
                             val unread = updateStore.unreadCount
@@ -1004,7 +980,7 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
         // chevron) and separated by inset hairlines (NOT loose NavigationDrawerItems on the bare surface).
         drawerGroups.forEach { group ->
             val isOpen = expanded[group.header] ?: group.defaultExpanded
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
                 MoreGroupHeader(
                     title = stringResource(group.headerRes),
                     expanded = isOpen,
@@ -1017,18 +993,11 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
                     },
                 )
                 if (isOpen) {
-                    NoopCard(padding = 0.dp) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
                             group.items.forEachIndexed { i, dest ->
                                 MoreRow(dest = dest, onClick = { onNavigate(dest.route) })
-                                if (i < group.items.lastIndex) {
-                                    HorizontalDivider(
-                                        color = Palette.hairline,
-                                        modifier = Modifier.padding(start = 50.dp),
-                                    )
-                                }
+                                HorizontalDivider(color = Palette.hairline)
                             }
-                        }
                     }
                 }
             }
@@ -1042,14 +1011,14 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
 @Composable
 private fun MoreGroupHeader(title: String, expanded: Boolean, onToggle: () -> Unit) {
     val rotation by animateFloatAsState(
-        targetValue = if (expanded) 0f else -90f,
+        targetValue = if (expanded) 90f else 0f,
         animationSpec = tween(durationMillis = 240, easing = NavEasing),
         label = uiString(R.string.l10n_app_root_moregroupchevron_b2b36ec6),
     )
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .heightIn(min = Metrics.touchTarget)
             .clickable(onClick = onToggle)
             .semantics {
                 contentDescription = title
@@ -1057,9 +1026,9 @@ private fun MoreGroupHeader(title: String, expanded: Boolean, onToggle: () -> Un
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Overline(title, modifier = Modifier.weight(1f), color = Palette.textTertiary)
+        Text(title, style = NoopType.title2, color = Palette.textPrimary, modifier = Modifier.weight(1f))
         Icon(
-            Icons.Filled.ChevronRight,
+            RexIcons.Chevron,
             contentDescription = null,
             tint = Palette.textTertiary,
             modifier = Modifier
@@ -1077,14 +1046,14 @@ private fun MoreRow(dest: Destination, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .heightIn(min = 56.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(dest.icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(20.dp))
+        Icon(dest.icon, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(14.dp))
         Text(stringResource(dest.titleRes), style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
         Icon(
-            Icons.Filled.ChevronRight,
+            RexIcons.Chevron,
             contentDescription = null,
             tint = Palette.textTertiary,
             modifier = Modifier.size(Metrics.iconSmall),
@@ -1108,21 +1077,21 @@ internal data class BarTab(val dest: Destination, val icon: ImageVector, @String
 /** The nav slots in iOS order: Today · Trends · Sleep · Coach · More.
  *  More is special-cased (it opens the sheet rather than a route), so it is appended at the call site. */
 internal val barLeadingTabs = listOf(
-    BarTab(Destination.Today, Icons.Outlined.GridView, R.string.nav_today),
+    BarTab(Destination.Today, RexIcons.Home, R.string.nav_today),
     // chart.line.uptrend.xyaxis on iOS — the rising-trend glyph, not a flat bar chart.
-    BarTab(Destination.Trends, Icons.AutoMirrored.Filled.TrendingUp, R.string.nav_trends),
+    BarTab(Destination.Trends, RexIcons.Trends, R.string.nav_trends),
 )
 /**
  * The trailing tabs, as shipped. [barTrailingTabsFor] is what the bar actually draws: Coach is
  * conditional, so this list is the full set rather than the visible one.
  */
 internal val barTrailingTabs = listOf(
-    BarTab(Destination.Sleep, Icons.Filled.Bedtime, R.string.nav_sleep),
+    BarTab(Destination.Sleep, RexIcons.Sleep, R.string.nav_sleep),
     // #2218: Coach was promoted to a top-level tab on iOS and this side did not follow, so it sat in
     // the More list while the comment above claimed the two bars matched. AutoAwesome is the sparkles
     // glyph iOS uses, and the same one the More row already shows, so the entry a wearer has learned
     // keeps its face when it moves up.
-    BarTab(Destination.Coach, Icons.Filled.AutoAwesome, R.string.nav_coach),
+    BarTab(Destination.Coach, RexIcons.Coach, R.string.nav_coach),
 )
 
 /**
@@ -1145,44 +1114,21 @@ private fun GlassBottomBar(
     // twice over: a second copy of "which tabs exist" is what let Coach light two slots at once, and a
     // conditional tab makes that failure available again to anyone who filters in one place only.
     val visibleTrailing = barTrailingTabsFor(BottomBarStyleStore.coachEnabled)
-    val barShape = RoundedCornerShape(50)
-    Box(
+    val edge = Palette.hairline
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            // Clear the gesture-nav bar (home indicator) first, then add breathing room so the capsule
-            // floats free of the bottom edge rather than jamming against it — iOS clears the home-indicator
-            // safe area + 4pt; here navigationBarsPadding + 12dp gives the same lift.
-            .navigationBarsPadding()
-            .padding(horizontal = 22.dp)
-            .padding(top = 4.dp, bottom = Metrics.space12),
-        contentAlignment = Alignment.Center,
+            .background(Palette.surfaceBase.copy(alpha = BottomBarStyleStore.barAlpha))
+            .drawBehind { drawLine(edge, Offset.Zero, Offset(size.width, 0f), Metrics.divider.toPx()) }
+            .navigationBarsPadding(),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Surface(
-            shape = barShape,
-            // "Glass": a translucent raised surface — a frosted island, not a hard slab. Compose has no
-            // cheap blur, so translucency (≈0.80) + a hairline rim is the Liquid-Glass stand-in. A soft,
-            // low drop shadow reads as floating without a glow.
-            // The glass alpha is the user's transparency step; 0.80 was the shipped constant and remains
-            // the default (step 6), so an untouched install is unchanged.
-            color = Palette.surfaceRaised.copy(alpha = BottomBarStyleStore.barAlpha),
-            tonalElevation = 2.dp,
-            shadowElevation = 4.dp,
-            modifier = Modifier
-                .fillMaxWidth()
-                // Cap the width so the pill stays a centred floating island on tablets, not a full-bleed bar.
-                .widthIn(max = 480.dp)
-                .border(0.5.dp, Palette.hairline.copy(alpha = 0.6f), barShape),
-        ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    // Scaling the PADDING and the slot contents grows the bar honestly - the touch
-                    // targets grow with it, and `barHeight` is measured afterwards so screens keep
-                    // clearing the bar at any size. A graphics scale would blur it and leave the hit
-                    // areas behind.
-                    .padding(horizontal = 8.dp, vertical = 7.dp * BottomBarStyleStore.scale),
+                    .widthIn(max = 480.dp)
+                    .padding(horizontal = Metrics.space8),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 barLeadingTabs.forEach { tab ->
                     BarSlot(
@@ -1203,7 +1149,7 @@ private fun GlassBottomBar(
                     )
                 }
                 BarSlot(
-                    icon = Icons.Filled.MoreHoriz,
+                    icon = RexIcons.More,
                     label = stringResource(R.string.nav_more),
                     // Selected on the More page itself, and also kept lit whenever the current screen is
                     // one reached THROUGH More (i.e. not one of the bar's own tabs) — so drilling into
@@ -1218,7 +1164,6 @@ private fun GlassBottomBar(
                     onClick = { onTabSelected(Destination.More) },
                 )
             }
-        }
     }
 }
 
@@ -1232,36 +1177,37 @@ private fun BarSlot(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
+    val scale = BottomBarStyleStore.scale
     val tint = if (active) Palette.accent else Palette.textSecondary
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(
+            .drawBehind {
+                // The current tab is marked by a line as well as by colour.
+                if (active) {
+                    val w = 32.dp.toPx() * scale
+                    drawRect(tint, Offset((size.width - w) / 2f, 0f), Size(w, 3.dp.toPx()))
+                }
+            }
+            .selectable(
+                selected = active,
+                role = Role.Tab,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onClick,
             )
-            .padding(vertical = 3.dp * BottomBarStyleStore.scale)
+            .padding(top = 14.dp * scale, bottom = 12.dp * scale)
             .semantics { contentDescription = label },
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        // Icon and label scale together with the padding above, so the slot grows as one piece rather
-        // than a bigger box around the same small glyph.
-        Icon(icon, contentDescription = null, tint = tint,
-             modifier = Modifier.size(Metrics.iconSmall * BottomBarStyleStore.scale))
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp * scale))
         Text(
             label,
-            style = NoopType.footnote.copy(
-                fontSize = 10.sp * BottomBarStyleStore.scale,
-                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+            style = NoopType.nav.copy(
+                fontSize = NoopType.nav.fontSize * scale,
+                lineHeight = NoopType.nav.lineHeight * scale,
             ),
-            color = tint,
-            // #2218: one line, always. A fifth slot takes about a fifth off every label's width, and the
-            // bar scale goes to 2x, so the longest of them can no longer be assumed to fit on a narrow
-            // phone. Wrapping would not break anything, since `barHeight` is measured afterwards and
-            // screens clear whatever it comes to, but a two-line nav bar at one size and a one-line bar
-            // at the next is the kind of thing nobody reports and everybody notices.
+            color = if (active) Palette.textPrimary else Palette.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -1275,9 +1221,9 @@ private data class QuickAction(@StringRes val titleRes: Int, val icon: ImageVect
  *  — it moved off the bottom bar (so the FAB no longer overlaps a tab) but stays one tap away here. */
 private val quickActions: List<QuickAction> = listOf(
     QuickAction(R.string.action_live_hr, Destination.Live.icon, Destination.Live.route),
-    QuickAction(R.string.action_start_workout, Icons.Filled.FitnessCenter, Destination.Workouts.route),
-    QuickAction(R.string.action_log_journal, Icons.Filled.Edit, Destination.Insights.route),
-    QuickAction(R.string.action_breathe, Icons.Filled.Air, Destination.Breathe.route),
+    QuickAction(R.string.action_start_workout, Icons.Outlined.FitnessCenter, Destination.Workouts.route),
+    QuickAction(R.string.action_log_journal, Icons.Outlined.Edit, Destination.Insights.route),
+    QuickAction(R.string.action_breathe, RexIcons.Wind, Destination.Breathe.route),
 )
 
 // MARK: - Navigation motion (README §Motion)
@@ -1292,44 +1238,9 @@ private val NavEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 /** ~240ms crossfade on the calm easing — the README "Tab crossfade" between roots. */
 private val navFadeSpec = tween<Float>(durationMillis = 240, easing = NavEasing)
 
-/**
- * BrandMark — the NOOP logo glyph at a small in-app size: an OPEN recovery ring (≈80%
- * arc, round caps, starting at −90° / 12 o'clock, clockwise) in the gold gradient with a
- * solid gold core dot at the centre. This is the same brand glyph the RecoveryRing hero
- * carries (the "O" of NOOP), shrunk for the top bar / drawer header so the logo reads in
- * app. CLEAN/flat per the v3 restraint brief — no bloom, no halo, just the gradient ring.
- * Token-only (gold gradient + hairline track); decorative, so it carries no content label.
- */
+/** The REX mark in app: the same nested contours as the launcher icon. Decorative, so it carries no label. */
 @Composable
-internal fun BrandMark(size: Dp = 22.dp) {
-    Canvas(modifier = Modifier.size(size)) {
-        val stroke = this.size.minDimension * 0.13f          // ~2px-equivalent at 22dp
-        val radius = (this.size.minDimension - stroke) / 2f
-        val topLeft = Offset(center.x - radius, center.y - radius)
-        val arcSize = Size(radius * 2f, radius * 2f)
-        val capStroke = Stroke(width = stroke, cap = StrokeCap.Round)
-
-        // Faint full-ring track (navy hairline) behind the open arc.
-        drawCircle(
-            color = Palette.hairline.copy(alpha = 0.5f),
-            radius = radius,
-            center = center,
-            style = capStroke,
-        )
-        // Open recovery-ring arc: ~80% (288°), −90° start (12 o'clock), clockwise.
-        drawArc(
-            color = Palette.chargeColor,
-            startAngle = -90f,
-            sweepAngle = 288f,
-            useCenter = false,
-            topLeft = topLeft,
-            size = arcSize,
-            style = capStroke,
-        )
-        // Solid WHITE "on-device core" dot at the centre (green ring + white core — iOS parity, no gold).
-        drawCircle(color = Color.White, radius = stroke * 0.62f, center = center)
-    }
-}
+internal fun BrandMark(size: Dp = 22.dp) = RexMark(Modifier.size(size))
 
 /** Navigate to a top-level destination with single-top + state save/restore. */
 private fun NavHostController.navigateTopLevel(route: String) {
@@ -1376,7 +1287,7 @@ fun ComingSoon(text: String, modifier: Modifier = Modifier) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(
-                    Icons.Filled.Sensors,
+                    Icons.Outlined.Sensors,
                     contentDescription = null,
                     tint = Palette.textTertiary,
                 )

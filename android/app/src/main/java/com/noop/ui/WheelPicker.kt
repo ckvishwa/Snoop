@@ -19,7 +19,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -73,7 +73,7 @@ fun WheelPickerField(
         Text(value, style = NoopType.bodyNumber, color = Palette.textPrimary, modifier = Modifier.widthIn(min = 44.dp))
         if (unit != null) Text(unit, style = NoopType.caption, color = Palette.textTertiary)
         Icon(
-            Icons.Filled.KeyboardArrowDown,
+            Icons.Outlined.KeyboardArrowDown,
             contentDescription = null,
             tint = Palette.textTertiary,
             modifier = Modifier.size(18.dp),

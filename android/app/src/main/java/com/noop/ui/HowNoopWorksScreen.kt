@@ -16,13 +16,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bedtime
-import androidx.compose.material.icons.filled.Calculate
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Insights
-import androidx.compose.material.icons.filled.Sensors
-import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Sensors
+import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -67,10 +64,10 @@ private enum class PrimerSection(
 ) {
     SLEEP(
         title = uiString(R.string.l10n_how_noop_works_screen_how_your_sleep_is_sorted_6a8e82e0),
-        body = "NOOP picks your main sleep as your longest real block, and (once it has " +
+        body = "REX picks your main sleep as your longest real block, and (once it has " +
             "learned your usual hours) the one nearest your normal sleep time. Everything " +
             "else that day is a nap. You can always edit bed and wake times.",
-        icon = Icons.Filled.Bedtime,
+        icon = RexIcons.Moon,
     ),
     SCORES(
         title = uiString(R.string.l10n_how_noop_works_screen_how_your_scores_work_21a0e2be),
@@ -79,8 +76,8 @@ private enum class PrimerSection(
             "counted as nights of 4 on the ring), and keeps sharpening over your first couple of weeks. " +
             "On a WHOOP 5 or MG the strap banks little history, so that count can sit at 0 of 4 until you " +
             "have worn it across a few nights. That's the strap's sync limit, not a fault. " +
-            "Before there's a number, NOOP shows what it can without faking one.",
-        icon = Icons.Filled.Insights,
+            "Before there's a number, REX shows what it can without faking one.",
+        icon = RexIcons.Bulb,
     ),
     SCORE_RECIPE(
         title = uiString(R.string.l10n_how_noop_works_screen_how_your_scores_are_computed_1b2d6c30),
@@ -92,19 +89,19 @@ private enum class PrimerSection(
             "it's dropped and the rest are reweighted, so the number always reflects only what was " +
             "actually measured. The \"What shaped it\" breakdown under the Charge ring shows each signal's " +
             "point contribution.",
-        icon = Icons.Filled.Calculate,
+        icon = Icons.Outlined.Calculate,
     ),
     RECORDING(
         title = uiString(R.string.l10n_how_noop_works_screen_what_recording_means_b896c422),
-        body = "When your strap is connected NOOP is saving data live. \"Last synced\" tells " +
+        body = "When your strap is connected REX is saving data live. \"Last synced\" tells " +
             "you how fresh it is. If it says \"Not recording\", reconnect.",
-        icon = Icons.Filled.Sensors,
+        icon = Icons.Outlined.Sensors,
     ),
     PROVENANCE(
         title = uiString(R.string.l10n_how_noop_works_screen_where_your_numbers_come_from_e169963a),
-        body = "A badge shows whether a number was scored on-device by NOOP, or imported " +
+        body = "A badge shows whether a number was scored on-device by REX, or imported " +
             "from Whoop or Apple Health.",
-        icon = Icons.Filled.Verified,
+        icon = Icons.Outlined.Verified,
     );
 
     /** The accent each section uses — matched to the surface it explains for continuity. */
@@ -186,7 +183,7 @@ private fun Header(onClose: () -> Unit) {
         }
         IconButton(onClick = onClose, modifier = Modifier.size(36.dp)) {
             Icon(
-                Icons.Filled.Close,
+                Icons.Outlined.Close,
                 contentDescription = uiString(R.string.l10n_how_noop_works_screen_close_bbfa773e),
                 tint = Palette.textTertiary,
                 modifier = Modifier.size(22.dp),
@@ -274,11 +271,11 @@ private fun Footer(onClose: () -> Unit) {
             .padding(16.dp),
         horizontalArrangement = Arrangement.End,
     ) {
-        Button(
+        RexButton(
             onClick = onClose,
             colors = ButtonDefaults.buttonColors(
                 containerColor = Palette.accent,
-                contentColor = Palette.surfaceBase,
+                contentColor = Palette.onAccent,
             ),
         ) {
             Text(uiString(R.string.l10n_how_noop_works_screen_got_it_5b8027fa), style = NoopType.captionNumber)

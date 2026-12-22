@@ -19,10 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudUpload
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.outlined.CloudUpload
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -108,7 +108,7 @@ fun BackupSyncScreen() {
                         // would still ack and trim the strap PAST records we can't store, discarding real history.
                         // Relaunching the process re-opens Room against the restored file. Do it automatically
                         // rather than trust the user to read a toast (which is exactly how #57 happened).
-                        Toast.makeText(context, "Backup restored — restarting NOOP…", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, "Backup restored — restarting REX…", Toast.LENGTH_LONG).show()
                         // NonCancellable: this coroutine runs in the screen's scope, which is cancelled the
                         // instant the user navigates away. The restart is a data-safety guarantee (the DB is
                         // already swapped), so it must complete even if the composition leaves — otherwise the
@@ -122,12 +122,12 @@ fun BackupSyncScreen() {
                             Runtime.getRuntime().exit(0)
                         }
                     }
-                    is DataBackup.ImportResult.Failed -> backupFailure = r.message
+                    is DataBackup.ImportResult.Failed -> backupFailure = brandText(r.message)
                     // #1807: recoverable, but not from here — this screen restores a folder snapshot
                     // directly and has no confirm step to hang the override on. Settings → Backup & restore
                     // → Import does, and shows the same sentence with a way through. Which is the reason
                     // it has to be READABLE here: the dialog is where the reader learns where to go.
-                    is DataBackup.ImportResult.TooLarge -> backupFailure = r.message
+                    is DataBackup.ImportResult.TooLarge -> backupFailure = brandText(r.message)
                 }
             } finally {
                 busy = false
@@ -184,7 +184,7 @@ fun BackupSyncScreen() {
                     // Say so plainly next to the folder picker, before anyone turns auto-backup on.
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(
-                            Icons.Filled.Warning,
+                            Icons.Outlined.Warning,
                             contentDescription = null,
                             tint = Palette.statusWarning,
                             modifier = Modifier.size(16.dp),
@@ -196,7 +196,7 @@ fun BackupSyncScreen() {
                     }
                     NoopButton(
                         text = if (treeUri == null) "Choose folder" else "Change folder",
-                        leadingIcon = Icons.Filled.FolderOpen,
+                        leadingIcon = Icons.Outlined.FolderOpen,
                         kind = NoopButtonKind.Secondary,
                         enabled = !busy,
                         onClick = { pickFolder.launch(null) },
@@ -323,7 +323,7 @@ fun BackupSyncScreen() {
                     ) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(
-                                Icons.Filled.Warning,
+                                Icons.Outlined.Warning,
                                 contentDescription = null,
                                 tint = Palette.statusWarning,
                                 modifier = Modifier.size(16.dp),
@@ -339,7 +339,7 @@ fun BackupSyncScreen() {
                     }
                     NoopButton(
                         text = if (busy) "Working…" else "Back up now",
-                        leadingIcon = Icons.Filled.CloudUpload,
+                        leadingIcon = Icons.Outlined.CloudUpload,
                         fullWidth = true,
                         enabled = treeUri != null && !busy,
                         onClick = {
@@ -381,7 +381,7 @@ fun BackupSyncScreen() {
                     )
                     NoopButton(
                         text = uiString(R.string.l10n_backup_sync_screen_restore_from_a_backup_c28917c6),
-                        leadingIcon = Icons.Filled.Restore,
+                        leadingIcon = Icons.Outlined.Restore,
                         kind = NoopButtonKind.Secondary,
                         enabled = !busy,
                         onClick = {

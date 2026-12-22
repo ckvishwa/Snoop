@@ -17,24 +17,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.BatteryStd
-import androidx.compose.material.icons.filled.Bedtime
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.MonitorHeart
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.filled.TouchApp
-import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material.icons.outlined.TouchApp
+import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -126,7 +119,7 @@ fun AutomationsScreen(viewModel: AppViewModel) {
         // find noisy; the feature keeps working, just without that wrist buzz.
         item {
         SettingsSection(
-            icon = Icons.Filled.Vibration,
+            icon = Icons.Outlined.Vibration,
             title = uiString(R.string.haptics_section_title),
             blurb = "Choose which in-session cues buzz your wrist during a breathing session, timer, or workout.",
             active = breathingHaptic || intervalsHaptic || liveSessionHaptic || workoutHaptic,
@@ -165,7 +158,7 @@ fun AutomationsScreen(viewModel: AppViewModel) {
         // lockScreen / runShortcut on Android).
         item {
         SettingsSection(
-            icon = Icons.Filled.TouchApp,
+            icon = Icons.Outlined.TouchApp,
             title = uiString(R.string.l10n_automations_screen_double_tap_8d2f1646),
             blurb = "Double-tap the strap to trigger an action on this device. (The strap exposes a single double-tap gesture.)",
             active = doubleTapAction != DoubleTapAction.NONE,
@@ -180,12 +173,12 @@ fun AutomationsScreen(viewModel: AppViewModel) {
             }
             RowDivider()
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(
+                RexOutlinedButton(
                     onClick = { viewModel.testDoubleTapAction() },
                     enabled = doubleTapAction != DoubleTapAction.NONE,
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.accent),
                 ) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(uiString(R.string.l10n_automations_screen_test_action_266df314), style = NoopType.body)
                 }
@@ -201,7 +194,7 @@ fun AutomationsScreen(viewModel: AppViewModel) {
         // Haptic coaching.
         item {
         SettingsSection(
-            icon = Icons.Filled.Bolt,
+            icon = RexIcons.Bolt,
             title = uiString(R.string.l10n_automations_screen_haptic_coaching_e2fab286),
             blurb = "Train by feel. The strap buzzes so you don't have to watch a screen.",
             active = zoneCoaching,
@@ -231,7 +224,7 @@ fun AutomationsScreen(viewModel: AppViewModel) {
         // Inactivity reminder (#419) — real + persisted via InactivityPrefs; opt-in, default OFF.
         item {
         SettingsSection(
-            icon = Icons.Filled.Timer,
+            icon = RexIcons.Stopwatch,
             title = uiString(R.string.l10n_automations_screen_inactivity_reminder_ca49b1ba),
             blurb = "A gentle wrist buzz when you've been sitting too long, a nudge to get up and move. Inferred from the strap's motion on each history sync, so it lags real time by a sync or two.",
             active = inactivityEnabled,
@@ -331,7 +324,7 @@ fun AutomationsScreen(viewModel: AppViewModel) {
         // Illness early-warning (real + persisted; opt-OUT — the watch has always run on Android).
         item {
         SettingsSection(
-            icon = Icons.Filled.MonitorHeart,
+            icon = RexIcons.Heartbeat,
             title = uiString(R.string.l10n_automations_screen_illness_early_warning_453ab477),
             blurb = "Watches your resting HR, HRV, skin temperature and respiration against your own 28-day baseline. On-device and approximate: informational only, not a diagnosis.",
             active = illnessWatch,
@@ -348,7 +341,7 @@ fun AutomationsScreen(viewModel: AppViewModel) {
         // Battery alerts (real + persisted; opt-OUT, default ON — #368, thanks @ujix).
         item {
         SettingsSection(
-            icon = Icons.Filled.BatteryStd,
+            icon = RexIcons.Battery,
             title = uiString(R.string.l10n_automations_screen_battery_alerts_f3679d60),
             blurb = "A heads-up when the strap battery gets low so you can recharge before bed, and a note when it's finished charging.",
             active = batteryAlerts,
@@ -388,16 +381,16 @@ private fun NapDetectionSection(viewModel: AppViewModel) {
     var pending by remember { mutableStateOf(viewModel.pendingNaps()) }
 
     SettingsSection(
-        icon = Icons.Filled.Bedtime,
+        icon = RexIcons.Moon,
         title = uiString(R.string.l10n_automations_screen_nap_detection_ca2dedf5),
         blurb = "Spots a likely daytime nap from the strap's motion and heart rate on each history sync, " +
-            "then asks you to confirm it. Inferred and approximate: NOOP never adds a nap to your sleep " +
+            "then asks you to confirm it. Inferred and approximate: REX never adds a nap to your sleep " +
             "without your OK.",
         active = enabled,
     ) {
         ToggleRow(
             label = uiString(R.string.l10n_automations_screen_detect_short_naps_bbfd136d),
-            help = "When a sync shows a quiet, settled stretch in the day, NOOP offers it here for you to keep or skip.",
+            help = "When a sync shows a quiet, settled stretch in the day, REX offers it here for you to keep or skip.",
             checked = enabled,
             onChange = {
                 viewModel.setNapDetectionEnabled(it)
@@ -436,9 +429,9 @@ private fun NapReviewRow(nap: NapCandidate, onAccept: () -> Unit, onDismiss: () 
             Text(napDetailLabel(nap), style = NoopType.footnote, color = Palette.textTertiary)
         }
         Spacer(Modifier.width(8.dp))
-        NapActionButton(Icons.Filled.Check, "Keep this nap", Palette.statusPositive, onAccept)
+        NapActionButton(Icons.Outlined.Check, "Keep this nap", Palette.statusPositive, onAccept)
         Spacer(Modifier.width(8.dp))
-        NapActionButton(Icons.Filled.Close, "Skip this nap", Palette.textTertiary, onDismiss)
+        NapActionButton(Icons.Outlined.Close, "Skip this nap", Palette.textTertiary, onDismiss)
     }
 }
 
@@ -576,7 +569,7 @@ private fun DoubleTapActionPicker(
             Text(selected.label, style = NoopType.body, color = Palette.textPrimary)
             Spacer(Modifier.width(4.dp))
             Icon(
-                Icons.Filled.ArrowDropDown,
+                Icons.Outlined.ArrowDropDown,
                 contentDescription = uiString(R.string.l10n_automations_screen_choose_double_tap_action_6ac9a313),
                 tint = Palette.textSecondary,
                 modifier = Modifier.size(18.dp),
@@ -728,7 +721,7 @@ private fun StepperRow(
             Text(help, style = NoopType.footnote, color = Palette.textTertiary)
         }
         Spacer(Modifier.width(12.dp))
-        StepButton(Icons.Filled.Remove, "Decrease $label", enabled = value > range.first) {
+        StepButton(Icons.Outlined.Remove, "Decrease $label", enabled = value > range.first) {
             onChange((value - step).coerceAtLeast(range.first))
         }
         Text(
@@ -738,7 +731,7 @@ private fun StepperRow(
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 8.dp).widthIn(min = 56.dp),
         )
-        StepButton(Icons.Filled.Add, "Increase $label", enabled = value < range.last) {
+        StepButton(RexIcons.Add, "Increase $label", enabled = value < range.last) {
             onChange((value + step).coerceAtMost(range.last))
         }
     }

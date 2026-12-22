@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BatteryStd
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
@@ -50,7 +48,7 @@ fun PowerSavingScreen(vm: AppViewModel) {
     // the HRV-capture pause (Battery-Saver-gated). The riskier connection-priority idle throttle is
     // deliberately not surfaced here — it stays dormant pending on-strap validation (#478).
     SettingsCard(
-        icon = Icons.Filled.BatteryStd,
+        icon = RexIcons.Battery,
         title = stringResource(R.string.power_saving),
         blurb = stringResource(R.string.power_saving_blurb),
     ) {

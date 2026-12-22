@@ -17,8 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,7 +41,7 @@ import androidx.compose.ui.unit.dp
 //    (the integration step wraps this in a Dialog/overlay), so we fill the surface and let
 //    the body scroll. The header → divider → scroll → divider → "Got it" footer order is
 //    preserved exactly, as is the "WHAT TO EXPECT" card then one card per release.
-//  - The xmark.circle.fill close glyph maps to Icons.Filled.Close; the borderedProminent
+//  - The xmark.circle.fill close glyph maps to Icons.Outlined.Close; the borderedProminent
 //    "Got it" maps to a Palette.accent Material Button.
 
 @Composable
@@ -125,7 +124,7 @@ private fun Header(onClose: () -> Unit) {
         }
         IconButton(onClick = onClose, modifier = Modifier.size(36.dp)) {
             Icon(
-                Icons.Filled.Close,
+                Icons.Outlined.Close,
                 contentDescription = uiString(R.string.l10n_whats_new_sheet_close_bbfa773e),
                 tint = Palette.textTertiary,
                 modifier = Modifier.size(22.dp),
@@ -223,11 +222,11 @@ private fun Footer(onClose: () -> Unit) {
             .padding(16.dp),
         horizontalArrangement = Arrangement.End,
     ) {
-        Button(
+        RexButton(
             onClick = onClose,
             colors = ButtonDefaults.buttonColors(
                 containerColor = Palette.accent,
-                contentColor = Palette.surfaceBase,
+                contentColor = Palette.onAccent,
             ),
         ) {
             Text(uiString(R.string.l10n_whats_new_sheet_got_it_5b8027fa), style = NoopType.captionNumber)

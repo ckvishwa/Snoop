@@ -20,8 +20,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Coffee
-import androidx.compose.material.icons.filled.LocalBar
+import androidx.compose.material.icons.outlined.Coffee
+import androidx.compose.material.icons.outlined.LocalBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -500,7 +500,7 @@ internal data class DoseCardData(
     val id: String get() = behavior.raw
     val outcomeName: String get() = response.outcome
     val title: String get() = if (behavior == DosedBehavior.ALCOHOL) "Alcohol" else "Caffeine"
-    val icon get() = if (behavior == DosedBehavior.ALCOHOL) Icons.Filled.LocalBar else Icons.Filled.Coffee
+    val icon get() = if (behavior == DosedBehavior.ALCOHOL) Icons.Outlined.LocalBar else Icons.Outlined.Coffee
     val unitNoun: String get() = if (behavior == DosedBehavior.ALCOHOL) "drink" else "later step"
     val unitLabel: String get() = if (behavior == DosedBehavior.ALCOHOL) "drink" else "late-caffeine"
     val timingProxy: Boolean get() = behavior == DosedBehavior.CAFFEINE

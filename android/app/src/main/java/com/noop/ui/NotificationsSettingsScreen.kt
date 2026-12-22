@@ -15,6 +15,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,18 +27,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Alarm
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -99,10 +95,10 @@ internal enum class NotifCategory(
     val icon: ImageVector,
     val defaultPattern: BuzzPattern,
 ) {
-    Email("Email", Icons.Filled.Email, BuzzPattern.Double),
-    Messaging("Messaging", Icons.AutoMirrored.Filled.Chat, BuzzPattern.Single),
-    Meetings("Meetings", Icons.Filled.Videocam, BuzzPattern.Triple),
-    Calendar("Calendar & Reminders", Icons.Filled.CalendarMonth, BuzzPattern.Double),
+    Email("Email", Icons.Outlined.Email, BuzzPattern.Double),
+    Messaging("Messaging", RexIcons.Coach, BuzzPattern.Single),
+    Meetings("Meetings", Icons.Outlined.Videocam, BuzzPattern.Triple),
+    Calendar("Calendar & Reminders", RexIcons.Calendar, BuzzPattern.Double),
 }
 
 /** A notification-capable app NOOP can mirror to the wrist. `id` is the persistence key. */
@@ -119,18 +115,18 @@ internal data class NotifApp(
  * visibility), so we present the full set as configurable examples.
  */
 private val notifCatalog: List<NotifApp> = listOf(
-    NotifApp("com.google.android.gm", "Gmail", NotifCategory.Email, Icons.Filled.Email),
-    NotifApp("com.microsoft.office.outlook", "Outlook", NotifCategory.Email, Icons.Filled.Email),
-    NotifApp("com.whatsapp", "WhatsApp", NotifCategory.Messaging, Icons.AutoMirrored.Filled.Chat),
-    NotifApp("com.google.android.apps.messaging", "Messages", NotifCategory.Messaging, Icons.AutoMirrored.Filled.Chat),
-    NotifApp("com.Slack", "Slack", NotifCategory.Messaging, Icons.AutoMirrored.Filled.Chat),
-    NotifApp("org.telegram.messenger", "Telegram", NotifCategory.Messaging, Icons.AutoMirrored.Filled.Chat),
+    NotifApp("com.google.android.gm", "Gmail", NotifCategory.Email, Icons.Outlined.Email),
+    NotifApp("com.microsoft.office.outlook", "Outlook", NotifCategory.Email, Icons.Outlined.Email),
+    NotifApp("com.whatsapp", "WhatsApp", NotifCategory.Messaging, RexIcons.Coach),
+    NotifApp("com.google.android.apps.messaging", "Messages", NotifCategory.Messaging, RexIcons.Coach),
+    NotifApp("com.Slack", "Slack", NotifCategory.Messaging, RexIcons.Coach),
+    NotifApp("org.telegram.messenger", "Telegram", NotifCategory.Messaging, RexIcons.Coach),
     // Teams' ringing-call notifications are handled by the Calls card below (VoIP path). This
     // per-app row covers everything else Teams sends to the shade (chats, @-mentions, channel
     // posts), which read as messages, so it lives under Messaging with the chat glyph.
-    NotifApp("com.microsoft.teams", "Microsoft Teams", NotifCategory.Messaging, Icons.AutoMirrored.Filled.Chat),
-    NotifApp("us.zoom.videomeetings", "Zoom", NotifCategory.Meetings, Icons.Filled.Videocam),
-    NotifApp("com.google.android.calendar", "Calendar", NotifCategory.Calendar, Icons.Filled.CalendarMonth),
+    NotifApp("com.microsoft.teams", "Microsoft Teams", NotifCategory.Messaging, RexIcons.Coach),
+    NotifApp("us.zoom.videomeetings", "Zoom", NotifCategory.Meetings, Icons.Outlined.Videocam),
+    NotifApp("com.google.android.calendar", "Calendar", NotifCategory.Calendar, RexIcons.Calendar),
 )
 
 private fun appsIn(category: NotifCategory): List<NotifApp> =
@@ -223,6 +219,7 @@ internal object NotifPrefs {
 
 // MARK: - Screen
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NotificationsSettingsScreen(vm: AppViewModel) {
     val context = LocalContext.current
@@ -273,9 +270,9 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
     ) {
         // MARK: Master card
         AlertSection(
-            icon = Icons.Filled.NotificationsActive,
+            icon = RexIcons.Bell,
             title = uiString(R.string.l10n_notifications_settings_screen_wrist_alerts_75581d51),
-            blurb = "When on, NOOP taps your wrist for the apps you pick below, so you can leave " +
+            blurb = "When on, REX taps your wrist for the apps you pick below, so you can leave " +
                 "your phone and still feel what matters.",
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -291,10 +288,10 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
                 )
             }
 
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(Metrics.space8),
             ) {
                 StatePill(strapPillTitle(live), tone = strapPillTone(live), pulsing = live.connected)
                 StatePill(
@@ -302,10 +299,9 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
                     tone = if (enabledCount > 0) StrandTone.Positive else StrandTone.Neutral,
                     showsDot = false,
                 )
-                Spacer(Modifier.weight(1f))
                 PillButton(
                     label = uiString(R.string.l10n_notifications_settings_screen_test_buzz_deeab5ae),
-                    icon = Icons.Filled.GraphicEq,
+                    icon = RexIcons.WaveSawTool,
                     enabled = live.bonded,
                     onClick = { vm.buzz(loops = 2) },
                 )
@@ -362,7 +358,7 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
         // #1115 follow-up: buzz the strap when the phone's native Clock fires a timer or alarm
         // (CATEGORY_ALARM, any clock app). Android-only — iOS can't observe another app's notifications.
         AlertSection(
-            icon = Icons.Filled.Alarm,
+            icon = RexIcons.Alarm,
             title = uiString(R.string.notif_timer_alarm_title),
             blurb = "Buzz your wrist when your phone's Clock app finishes a timer or rings an alarm.",
         ) {
@@ -410,7 +406,7 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
 
         // MARK: Behaviour card
         AlertSection(
-            icon = Icons.Filled.Tune,
+            icon = RexIcons.Adjust,
             title = uiString(R.string.l10n_notifications_settings_screen_behaviour_171ca038),
             blurb = "Fine-tune when alerts reach your wrist.",
         ) {
@@ -427,7 +423,7 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
             FormToggleRow(
                 label = uiString(R.string.l10n_notifications_settings_screen_all_other_apps_51a8af2c),
                 help = "Also buzz for apps that aren't in the lists above (e.g. BeReal). Android " +
-                    "doesn't let NOOP see every installed app, so this is how you cover the rest. " +
+                    "doesn't let REX see every installed app, so this is how you cover the rest. " +
                     "Can be chatty; quiet hours and \"only when worn\" still apply.",
                 checked = allOtherApps,
                 onChange = {
@@ -477,10 +473,10 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
 
         // MARK: Daily reports (#517) — phone notifications, not wrist buzzes. Opt-in, default OFF, no AI.
         AlertSection(
-            icon = Icons.Filled.NotificationsActive,
+            icon = RexIcons.Bell,
             title = uiString(R.string.l10n_notifications_settings_screen_daily_reports_c1a22a74),
             blurb = "Optional phone notifications, off by default. These arrive after your strap syncs " +
-                "and NOOP scores the data, so they land soon after, not the exact second you wake or " +
+                "and REX scores the data, so they land soon after, not the exact second you wake or " +
                 "finish a workout. Everything is worked out on this phone.",
         ) {
             FormToggleRow(
@@ -497,7 +493,7 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
             FormToggleRow(
                 label = uiString(R.string.l10n_notifications_settings_screen_post_workout_summary_13e488f5),
                 help = "When a new workout syncs in, a notification with its Effort, duration and average " +
-                    "heart rate. Shows up after the session reaches NOOP on the next sync.",
+                    "heart rate. Shows up after the session reaches REX on the next sync.",
                 checked = postWorkoutReport,
                 onChange = {
                     postWorkoutReport = it
@@ -512,7 +508,7 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
             FormToggleRow(
                 label = uiString(R.string.l10n_notifications_settings_screen_optimal_strain_reached_2862ec2b),
                 help = "Once a day, a notification when your Effort reaches the low end of today's optimal " +
-                    "strain range (from your recovery). Posts after your strap syncs and NOOP scores the day.",
+                    "strain range (from your recovery). Posts after your strap syncs and REX scores the day.",
                 checked = strainTargetReport,
                 onChange = {
                     strainTargetReport = it
@@ -554,7 +550,7 @@ private fun CallsCard(
 ) {
     val contentAlpha = if (masterEnabled) 1f else Palette.disabledOpacity
     AlertSection(
-        icon = Icons.Filled.Call,
+        icon = Icons.Outlined.Call,
         title = uiString(R.string.l10n_notifications_settings_screen_calls_0a19b7e2),
         blurb = "Tap your wrist for incoming phone calls and strict best-effort VoIP calls.",
     ) {
@@ -562,7 +558,7 @@ private fun CallsCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
+                    .heightIn(min = 48.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -589,7 +585,7 @@ private fun CallsCard(
                 RowDivider()
                 FormToggleRow(
                     label = uiString(R.string.l10n_notifications_settings_screen_phone_calls_b79420d9),
-                    help = "Needs Phone permission; NOOP never reads numbers or call logs.",
+                    help = "Needs Phone permission; REX never reads numbers or call logs.",
                     checked = phoneCallsEnabled,
                     enabled = masterEnabled,
                     onChange = onPhoneCallsEnabled,
@@ -632,7 +628,7 @@ private fun DeliveryNote() {
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Icon(
-                Icons.Filled.Info,
+                RexIcons.InfoCircle,
                 contentDescription = null,
                 tint = Palette.accent,
                 modifier = Modifier.size(16.dp),
@@ -660,7 +656,7 @@ private fun DeliveryNote() {
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(
-                Icons.AutoMirrored.Filled.OpenInNew,
+                Icons.AutoMirrored.Outlined.OpenInNew,
                 contentDescription = null,
                 tint = Palette.accent,
                 modifier = Modifier.size(14.dp),
@@ -718,7 +714,7 @@ private fun AppRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .heightIn(min = 48.dp)
             // An enabled app reads as a selected row: a soft accentMuted wash behind it.
             .clip(RoundedCornerShape(10.dp))
             .then(if (enabled) Modifier.background(Palette.accentMuted) else Modifier)
@@ -789,7 +785,7 @@ private fun PatternMenu(
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             Icon(
-                Icons.Filled.GraphicEq,
+                RexIcons.WaveSawTool,
                 contentDescription = null,
                 tint = Palette.textSecondary,
                 modifier = Modifier.size(12.dp),
@@ -836,7 +832,7 @@ private fun TestIconButton(enabled: Boolean, appName: String, onClick: () -> Uni
             .semantics { contentDescription = uiString(R.string.l10n_notifications_settings_screen_test_appname_buzz_dbae5be3, appName) },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = tint, modifier = Modifier.size(15.dp))
+        Icon(Icons.Outlined.PlayArrow, contentDescription = null, tint = tint, modifier = Modifier.size(15.dp))
     }
 }
 
@@ -989,7 +985,7 @@ private fun FormToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp),
+            .heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

@@ -19,19 +19,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.MonitorHeart
-import androidx.compose.material.icons.filled.NightsStay
-import androidx.compose.material.icons.filled.Thermostat
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Thermostat
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -80,7 +74,7 @@ private fun PrivacyNote(text: String = uiString(com.noop.R.string.cycle_tracker_
         modifier = Modifier.semantics { contentDescription = text },
     ) {
         Icon(
-            Icons.Filled.Lock,
+            Icons.Outlined.Lock,
             contentDescription = null,
             tint = Palette.textTertiary,
             modifier = Modifier.size(11.dp),
@@ -154,7 +148,7 @@ fun CycleAwarenessCard(
             // Probabilistic next-period WINDOW, never a single date.
             result.nextPeriodWindow?.let { w ->
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Filled.CalendarMonth, contentDescription = null, tint = hue, modifier = Modifier.size(16.dp))
+                    Icon(RexIcons.Calendar, contentDescription = null, tint = hue, modifier = Modifier.size(16.dp))
                     Text(
                         uiString(R.string.l10n_skin_temp_cards_screen_a_period_is_likely_between_prettyday_bc501b32, prettyDay(w.earliestDay), prettyDay(w.latestDay)),
                         style = NoopType.subhead,
@@ -167,17 +161,17 @@ fun CycleAwarenessCard(
             if (onLogPeriod != null || onOpenDetail != null || onTurnOff != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
                     if (onLogPeriod != null) {
-                        OutlinedButton(onClick = onLogPeriod) { Text(uiString(R.string.l10n_skin_temp_cards_screen_log_period_start_c97241d0)) }
+                        RexOutlinedButton(onClick = onLogPeriod) { Text(uiString(R.string.l10n_skin_temp_cards_screen_log_period_start_c97241d0)) }
                     }
                     if (onOpenDetail != null) {
-                        OutlinedButton(
+                        RexOutlinedButton(
                             onClick = onOpenDetail,
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.accent),
                         ) { Text(uiString(R.string.l10n_skin_temp_cards_screen_view_detail_27af4b67)) }
                     }
                     // #801: symmetric off-control (turn cycle awareness off where it was turned on).
                     if (onTurnOff != null) {
-                        OutlinedButton(onClick = onTurnOff) { Text(uiString(R.string.l10n_skin_temp_cards_screen_turn_off_8807c2b3)) }
+                        RexOutlinedButton(onClick = onTurnOff) { Text(uiString(R.string.l10n_skin_temp_cards_screen_turn_off_8807c2b3)) }
                     }
                 }
             }
@@ -200,7 +194,7 @@ fun CycleAwarenessOptInCard(onEnable: () -> Unit) {
     NoopCard(tint = Palette.restColor) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Filled.Thermostat, contentDescription = null, tint = Palette.restColor, modifier = Modifier.size(18.dp))
+                Icon(Icons.Outlined.Thermostat, contentDescription = null, tint = Palette.restColor, modifier = Modifier.size(18.dp))
                 Text(uiString(R.string.l10n_skin_temp_cards_screen_cycle_awareness_ffb94783), style = NoopType.headline, color = Palette.textPrimary)
             }
             Text(
@@ -209,7 +203,7 @@ fun CycleAwarenessOptInCard(onEnable: () -> Unit) {
                 color = Palette.textSecondary,
             )
             PrivacyNote()
-            OutlinedButton(onClick = onEnable) { Text(uiString(R.string.l10n_skin_temp_cards_screen_turn_on_cycle_awareness_7c2d328f)) }
+            RexOutlinedButton(onClick = onEnable) { Text(uiString(R.string.l10n_skin_temp_cards_screen_turn_on_cycle_awareness_7c2d328f)) }
         }
     }
 }
@@ -242,7 +236,7 @@ fun BodyClockCard(
             Text(estimate.note, style = NoopType.subhead, color = Palette.textSecondary)
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(Icons.Filled.NightsStay, contentDescription = null, tint = hue, modifier = Modifier.size(14.dp))
+                Icon(RexIcons.Moon, contentDescription = null, tint = hue, modifier = Modifier.size(14.dp))
                 Text(
                     uiString(R.string.l10n_skin_temp_cards_screen_estimated_body_clock_low_around_clockstring_fb0f0790, clockString(estimate.tempMinHour)),
                     style = NoopType.footnote,
@@ -265,7 +259,7 @@ fun BodyClockCard(
             }
 
             if (onOpenPlanner != null) {
-                OutlinedButton(
+                RexOutlinedButton(
                     onClick = onOpenPlanner,
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.accent),
                 ) { Text(if (plan == null) "Plan a trip or shift" else "View the full plan") }
@@ -438,11 +432,11 @@ private fun headsUpHue(level: IllnessSignalEngine.Level): Color = when (level) {
 }
 
 private fun headsUpGlyph(level: IllnessSignalEngine.Level): ImageVector = when (level) {
-    IllnessSignalEngine.Level.RAISED -> Icons.Filled.Warning
-    IllnessSignalEngine.Level.ALREADY_UNWELL -> Icons.Filled.NightsStay
-    IllnessSignalEngine.Level.SUPPRESSED -> Icons.Filled.Info
-    IllnessSignalEngine.Level.MILD -> Icons.Filled.MonitorHeart
-    IllnessSignalEngine.Level.QUIET -> Icons.Filled.CheckCircle
+    IllnessSignalEngine.Level.RAISED -> Icons.Outlined.Warning
+    IllnessSignalEngine.Level.ALREADY_UNWELL -> RexIcons.Moon
+    IllnessSignalEngine.Level.SUPPRESSED -> RexIcons.InfoCircle
+    IllnessSignalEngine.Level.MILD -> RexIcons.Heartbeat
+    IllnessSignalEngine.Level.QUIET -> Icons.Outlined.CheckCircle
 }
 
 private fun headsUpTitle(level: IllnessSignalEngine.Level): String = when (level) {

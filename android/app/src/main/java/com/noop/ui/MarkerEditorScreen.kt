@@ -17,9 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -185,7 +183,7 @@ fun MarkerEditorScreen(
                                 value = search,
                                 onValueChange = { search = it },
                                 placeholder = { Text(uiString(R.string.l10n_marker_editor_screen_search_markers_e_g_ldl_ferritin_66c17802), style = NoopType.body, color = Palette.textTertiary) },
-                                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = Palette.textTertiary) },
+                                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, tint = Palette.textTertiary) },
                                 singleLine = true,
                                 colors = editorFieldColors(),
                                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = uiString(R.string.l10n_marker_editor_screen_search_markers_103981e0) },
@@ -268,7 +266,7 @@ fun MarkerEditorScreen(
                 LinkText("Cancel", color = Palette.textSecondary) { onDismiss() }
                 Spacer(Modifier.weight(1f))
                 Box(modifier = Modifier.width(160.dp)) {
-                    PrimaryActionButton("Save", Icons.Filled.Add, enabled = drafts.isNotEmpty()) {
+                    PrimaryActionButton("Save", RexIcons.Add, enabled = drafts.isNotEmpty()) {
                         if (drafts.isNotEmpty()) onSave(drafts)
                     }
                 }
@@ -345,7 +343,7 @@ private fun DateRow(millis: Long, onPick: (Long) -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(Icons.Filled.CalendarMonth, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.width(16.dp))
+        Icon(RexIcons.Calendar, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.width(16.dp))
         Text(label, style = NoopType.body, color = Palette.textPrimary)
     }
 }

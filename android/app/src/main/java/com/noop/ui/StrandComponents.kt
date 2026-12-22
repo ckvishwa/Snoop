@@ -15,9 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -155,7 +152,7 @@ internal fun DayNavBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = { onSelect(selectedOffset + 1) }) {
-            Icon(Icons.Filled.ChevronLeft, contentDescription = uiString(R.string.l10n_strand_components_previous_day_e2b6b0a1), tint = Palette.accent)
+            Icon(RexIcons.Back, contentDescription = uiString(R.string.l10n_strand_components_previous_day_e2b6b0a1), tint = Palette.accent)
         }
         Column(
             modifier = Modifier
@@ -181,7 +178,7 @@ internal fun DayNavBar(
             )
         }
         IconButton(onClick = { if (canGoNewer) onSelect(selectedOffset - 1) }, enabled = canGoNewer) {
-            Icon(Icons.Filled.ChevronRight, contentDescription = uiString(R.string.l10n_strand_components_next_day_38f859dd), tint = if (canGoNewer) Palette.accent else Palette.textTertiary)
+            Icon(RexIcons.Chevron, contentDescription = uiString(R.string.l10n_strand_components_next_day_38f859dd), tint = if (canGoNewer) Palette.accent else Palette.textTertiary)
         }
     }
 }

@@ -23,9 +23,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -639,7 +638,7 @@ private fun AddMetricMenu(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(
-                Icons.Filled.Add,
+                RexIcons.Add,
                 contentDescription = uiString(R.string.l10n_compare_screen_add_a_metric_to_compare_e6a7c9f1),
                 tint = tint,
                 modifier = Modifier.size(16.dp),
@@ -661,7 +660,7 @@ private fun AddMetricMenu(
                 val metrics = CompareCatalog.inCategory(category)
                 if (metrics.isNotEmpty()) {
                     Text(
-                        category.uppercase(),
+                        category,
                         style = NoopType.overline,
                         color = Palette.textTertiary,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -675,7 +674,7 @@ private fun AddMetricMenu(
                             leadingIcon = {
                                 if (on) {
                                     Icon(
-                                        Icons.Filled.Check,
+                                        Icons.Outlined.Check,
                                         contentDescription = null,
                                         tint = Palette.accent,
                                         modifier = Modifier.size(16.dp),
@@ -772,7 +771,7 @@ private fun MetricChip(
             modifier = Modifier.weight(1f),
         )
         Icon(
-            Icons.Filled.Close,
+            Icons.Outlined.Close,
             contentDescription = uiString(R.string.l10n_compare_screen_remove_title_ddb5361c, title),
             tint = Palette.textTertiary,
             modifier = Modifier
@@ -1299,27 +1298,6 @@ private fun PairCard(p: PairResult) {
                     modifier = Modifier.weight(1f),
                 )
                 TrendChip(text = signedR(p.r), color = tint)
-                // Small liquid vessel accent for the headline single value: |r| fills the vessel in the
-                // relationship's own tint, with the signed r rolled up over it (white, tabular, hit-
-                // transparent so a tap falls through). Same r, same tint, same signedR formatting the plain
-                // "r = …" readout used — just visualised as a headline vessel. STATIC (animated = false):
-                // up to six of these render in a scrolling list, so they pose once (the pilot's small-gauge
-                // static-raster rule) rather than each running a live clock.
-                Box(modifier = Modifier.size(38.dp), contentAlignment = Alignment.Center) {
-                    LiquidVessel(
-                        value = abs(p.r).coerceIn(0.0, 1.0),
-                        tint = tint,
-                        animated = false,
-                        modifier = Modifier.size(38.dp),
-                    )
-                    CountUpText(
-                        value = p.r,
-                        format = { signedR(it) },
-                        style = NoopType.number(12f, weight = FontWeight.Bold),
-                        color = Color.White,
-                        modifier = Modifier.clearAndSetSemantics {},
-                    )
-                }
             }
 
             Text(insightSentence(p), style = NoopType.subhead, color = Palette.textSecondary)

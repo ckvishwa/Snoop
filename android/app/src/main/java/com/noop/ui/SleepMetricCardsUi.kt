@@ -740,7 +740,7 @@ private fun SparkTile(
             Text(
                 value,
                 style = NoopType.tileValue,
-                color = accent,
+                color = Palette.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
