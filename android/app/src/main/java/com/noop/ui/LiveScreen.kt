@@ -19,20 +19,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Bluetooth
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.MonitorHeart
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material.icons.filled.Watch
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.outlined.Bluetooth
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -47,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -91,7 +81,7 @@ import com.noop.ble.WhoopModel
 // (mock rgba(13,14,20,.80)) so it floats over the day-of-sky; the vessel + the white count-up number read
 // crisp on it. Radius 26 + a white@0.11 hairline give the frosted-glass edge. (Twins of the liquid Today
 // LIQUID_HERO_FILL / LIQUID_HERO_RADIUS, redeclared here since those are file-private to TodayScreen.)
-private val LIVE_HERO_RADIUS: Dp = 26.dp
+private val LIVE_HERO_RADIUS: Dp = Metrics.cardRadius
 
 @Composable
 fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
@@ -266,7 +256,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
         }
 
         // Why it's in this state and what to try (permission, strap busy, not found…).
-        live.statusNote?.let { note ->
+        live.statusNote?.let(::brandText)?.let { note ->
             item {
             Text(
                 note,
@@ -400,7 +390,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
             NoopCard(tint = Palette.effortColor) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        Text(uiString(R.string.l10n_live_screen_w_sport_name_uppercase_e59bc678, w.sport.name.uppercase()), style = NoopType.overline, color = Palette.statusCritical)
+                        Text(uiString(R.string.l10n_live_screen_w_sport_name_uppercase_e59bc678, w.sport.name), style = NoopType.overline, color = Palette.statusCritical)
                         // A frozen clock alone is ambiguous with a STALLED one, so say which it is. Reuses
                         // the string #1533 already localized rather than minting new copy for a tag.
                         if (w.pausedAtMs != null) {
@@ -433,7 +423,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
                     // one reachable without opening the live overlay, while Pause — the reversible one —
                     // was not. One toggle: a paused session has exactly one sensible next action.
                     Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap), modifier = Modifier.fillMaxWidth()) {
-                        Button(
+                        RexButton(
                             onClick = { viewModel.toggleWorkoutPause() },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
@@ -444,12 +434,12 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
                                 style = NoopType.captionNumber,
                             )
                         }
-                        Button(
+                        RexButton(
                             onClick = { confirmingEnd = true },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Palette.statusCritical, contentColor = Palette.surfaceBase,
+                                containerColor = Palette.statusCritical, contentColor = Palette.onAccent,
                             ),
                         ) { Text(uiString(R.string.l10n_live_screen_end_workout_3e8d6238), style = NoopType.captionNumber) }
                     }
@@ -468,13 +458,13 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
             // Start-workout + a Refresh-battery action, gated on a live link (parity with the macOS
             // sessionActions). The Refresh button re-reads strap battery / connection on demand.
             Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap), modifier = Modifier.fillMaxWidth()) {
-                Button(
+                RexButton(
                     onClick = { showSportPicker = true },
                     modifier = Modifier.weight(1f),
                     enabled = activeConnection,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Palette.accent, contentColor = Palette.surfaceBase,
+                        containerColor = Palette.accent, contentColor = Palette.onAccent,
                     ),
                 ) {
                     Text(
@@ -482,7 +472,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
                         maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
                     )
                 }
-                OutlinedButton(
+                RexOutlinedButton(
                     onClick = { viewModel.getBattery() },
                     modifier = Modifier.weight(1f),
                     enabled = activeConnection,
@@ -490,7 +480,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.accent),
                 ) {
                     Icon(
-                        Icons.Filled.Refresh,
+                        RexIcons.Refresh,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp).padding(end = 4.dp),
                     )
@@ -517,7 +507,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
 
             // Manual HRV snapshot (#127) — a still, seated 60s R-R reading. Needs the live R-R stream,
             // so it's gated on a bonded connection just like the workout/refresh actions above.
-            OutlinedButton(
+            RexOutlinedButton(
                 onClick = { showHrvSnapshot = true },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = activeConnection,
@@ -525,7 +515,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.restBright),
             ) {
                 Icon(
-                    Icons.Filled.MonitorHeart,
+                    RexIcons.Heartbeat,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp).padding(end = 4.dp),
                 )
@@ -585,18 +575,18 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
             // body style + icon could wrap "Re-scan"/"Searching…" to two lines on narrow phones,
             // making one button taller than the others. captionNumber + maxLines=1 keeps the row
             // even. Connect disables while a scan is in flight so it can't be re-tapped mid-search.
-            Button(
+            RexButton(
                 onClick = { requestConnect() },
                 modifier = Modifier.weight(1f),
                 enabled = !live.scanning,
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Palette.accent,
-                    contentColor = Palette.surfaceBase,
+                    contentColor = Palette.onAccent,
                 ),
             ) {
                 Icon(
-                    Icons.Filled.Bluetooth,
+                    Icons.Outlined.Bluetooth,
                     contentDescription = null,
                     modifier = Modifier
                         .size(18.dp)
@@ -615,7 +605,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
                 )
             }
 
-            OutlinedButton(
+            RexOutlinedButton(
                 // #921: the confirmed one-shot sequence (pattern + RUN_ALARM where the family gate
                 // allows it, acked). A bare pattern write here matched the iOS silent no-buzz path.
                 onClick = { viewModel.buzzStrapOnce() },
@@ -625,7 +615,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.accent),
             ) {
                 Icon(
-                    Icons.Filled.GraphicEq,
+                    RexIcons.WaveSawTool,
                     contentDescription = null,
                     modifier = Modifier
                         .size(18.dp)
@@ -640,7 +630,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
                 )
             }
 
-            OutlinedButton(
+            RexOutlinedButton(
                 onClick = { viewModel.disconnect() },
                 modifier = Modifier.weight(1f),
                 enabled = live.connected,
@@ -648,7 +638,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.statusCritical),
             ) {
                 Icon(
-                    Icons.Filled.Close,
+                    Icons.Outlined.Close,
                     contentDescription = null,
                     modifier = Modifier
                         .size(18.dp)
@@ -684,7 +674,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
         // protocol); the "Syncing your strap history… N chunks pulled" line above carries the live count.
         if (live.bonded && live.historyReady) {
             item {
-            OutlinedButton(
+            RexOutlinedButton(
                 onClick = { viewModel.syncNow() },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !live.backfilling,
@@ -701,7 +691,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
                     )
                 } else {
                     Icon(
-                        Icons.Filled.Sync,
+                        RexIcons.Refresh,
                         contentDescription = null,
                         modifier = Modifier
                             .size(18.dp)
@@ -777,7 +767,7 @@ private fun ActiveBandRow(name: String, onManageDevices: () -> Unit) {
     NoopCard(padding = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Icon(
-                Icons.Filled.Watch,
+                RexIcons.DeviceWatch,
                 contentDescription = null,
                 tint = Palette.accent,
                 modifier = Modifier.size(22.dp),
@@ -805,7 +795,7 @@ private fun ActiveBandRow(name: String, onManageDevices: () -> Unit) {
             ) {
                 Text(uiString(R.string.l10n_live_screen_manage_devices_e5c277ff), style = NoopType.subhead, color = Palette.accent)
                 Icon(
-                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    RexIcons.Chevron,
                     contentDescription = null,
                     tint = Palette.accent,
                     modifier = Modifier.size(18.dp),
@@ -876,7 +866,7 @@ private fun ConsoleHeader(
 @Composable
 private fun HeaderStat(title: String, value: String, charging: Boolean = false) {
     Column(horizontalAlignment = Alignment.Start) {
-        Text(title.uppercase(), style = NoopType.footnote, color = Palette.textTertiary)
+        Text(title, style = NoopType.footnote, color = Palette.textTertiary)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 value, style = NoopType.captionNumber, color = Palette.textSecondary,
@@ -884,7 +874,7 @@ private fun HeaderStat(title: String, value: String, charging: Boolean = false) 
             )
             if (charging) {
                 Icon(
-                    Icons.Filled.Bolt,
+                    RexIcons.Bolt,
                     contentDescription = uiString(R.string.l10n_live_screen_charging_5f99fe21),
                     tint = Palette.statusPositive,
                     modifier = Modifier.size(14.dp),
@@ -912,7 +902,7 @@ private fun OfflineConnectCallout(scanning: Boolean, onConnect: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Icon(
-                    Icons.Filled.Bluetooth,
+                    Icons.Outlined.Bluetooth,
                     contentDescription = null,
                     tint = Palette.accent,
                     modifier = Modifier.size(20.dp),
@@ -926,18 +916,18 @@ private fun OfflineConnectCallout(scanning: Boolean, onConnect: () -> Unit) {
                     )
                 }
             }
-            Button(
+            RexButton(
                 onClick = onConnect,
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !scanning,
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Palette.accent,
-                    contentColor = Palette.surfaceBase,
+                    contentColor = Palette.onAccent,
                 ),
             ) {
                 Icon(
-                    Icons.Filled.Bluetooth,
+                    Icons.Outlined.Bluetooth,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp).padding(end = 4.dp),
                 )
@@ -973,17 +963,17 @@ private fun ringStatusCopy(phase: com.noop.ble.OuraLiveSource.LinkPhase, streami
  *  parked in AUTHENTICATING (#2303) is exactly the case this exists for. */
 @Composable
 private fun RingReconnectButton(onReconnect: () -> Unit) {
-    Button(
+    RexButton(
         onClick = onReconnect,
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = Palette.accent,
-            contentColor = Palette.surfaceBase,
+            contentColor = Palette.onAccent,
         ),
     ) {
         Icon(
-            Icons.Filled.Refresh,
+            RexIcons.Refresh,
             contentDescription = null,
             modifier = Modifier.size(18.dp).padding(end = 4.dp),
         )
@@ -1009,7 +999,7 @@ private fun RingConnectCallout(phase: com.noop.ble.OuraLiveSource.LinkPhase, onR
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Icon(
-                    Icons.Filled.Bluetooth,
+                    Icons.Outlined.Bluetooth,
                     contentDescription = null,
                     tint = Palette.accent,
                     modifier = Modifier.size(20.dp),
@@ -1130,57 +1120,26 @@ private fun HeartReadout(
         zone >= 1 -> Palette.hrZoneColor(zone)
         else -> Palette.effortColor
     }
-    // The vessel fill: current bpm as a fraction of the age-based max HR (the same hrMax the zone model
-    // above uses). Null bpm → empty vessel. Clamped 0..1 by LiquidVessel at the draw call.
     val fraction = bpm?.let { (it.toDouble() / hrMax.toDouble()) } ?: 0.0
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Overline("Heart Rate")
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(0.6f)
-                .aspectRatio(1f),
-            contentAlignment = Alignment.Center,
-        ) {
-            // The live HR GAUGE as a liquid VESSEL — fills to bpm/hrMax in the zone tint, sloshing live once
-            // a real HR is streaming (animated only when bpm != null, so an idle console poses static and
-            // doesn't churn an empty canvas). Mirrors the liquid Today HeroScoreVessel idiom.
-            LiquidVessel(
-                value = fraction,
-                tint = tint,
-                animated = bpm != null,
-                modifier = Modifier.fillMaxSize(),
-            )
-            // The bpm number rolled up over the vessel — white, tabular, a soft shadow for legibility, and
-            // hit-transparent (clearAndSetSemantics + no clickable) so the tap falls THROUGH to the vessel,
-            // which owns its own tap→splash+haptic. Mirrors HeroScoreVessel's count-up-over-vessel number.
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                if (bpm != null) {
-                    CountUpText(
-                        value = bpm.toDouble(),
-                        format = { it.roundToInt().toString() },
-                        style = NoopType.number(64f, weight = FontWeight.Bold)
-                            .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
-                        color = Color.White,
-                        modifier = Modifier.clearAndSetSemantics {},
-                    )
-                } else {
-                    Text(
-                        text = "—",
-                        style = NoopType.number(64f, weight = FontWeight.Bold),
-                        color = Palette.textSecondary,
-                    )
-                }
-                Text("bpm", style = NoopType.subhead, color = Palette.textSecondary)
-                if (zone >= 1) {
-                    Text(uiString(R.string.l10n_live_screen_zone_zone_b8e9c0f9, zone), style = NoopType.overline, color = tint)
-                }
-            }
-        }
+        // Read against the age-based maximum, the same one the zone model uses.
+        RexReadout(
+            value = bpm?.toDouble(),
+            format = { it.roundToInt().toString() },
+            fraction = fraction.toFloat(),
+            color = tint,
+            unit = "bpm",
+            meaning = if (zone >= 1) uiString(R.string.l10n_live_screen_zone_zone_b8e9c0f9, zone) else null,
+            start = "0",
+            end = "$hrMax",
+            size = 72f,
+            live = true,
+        )
         Text(
             // A ring reads its OWN phase (#2305, #2304): `live.connected` is whichever source last wrote
             // it, and under a ring parked in the nonce handshake it read "Connected, waiting for a
@@ -1189,7 +1148,6 @@ private fun HeartReadout(
             else signalTrustSummary(live, activeConnection),
             style = NoopType.footnote,
             color = Palette.textTertiary,
-            textAlign = TextAlign.Center,
         )
     }
 }
@@ -1289,7 +1247,7 @@ private fun LiveProofMetric(modifier: Modifier, label: String, value: String, ti
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(label.uppercase(), style = NoopType.footnote, color = Palette.textTertiary)
+        Text(label, style = NoopType.footnote, color = Palette.textTertiary)
         Text(
             value,
             style = NoopType.captionNumber,

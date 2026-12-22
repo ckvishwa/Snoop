@@ -20,20 +20,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Alarm
-import androidx.compose.material.icons.filled.Bedtime
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.WbSunny
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -63,7 +56,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalContext
@@ -440,7 +432,7 @@ fun SleepScreen(
                     style = NoopType.subhead,
                     color = Palette.textSecondary,
                 )
-                Button(
+                RexButton(
                     onClick = { showJournalPrompt = false; onOpenJournal() },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = Palette.accent),
@@ -711,6 +703,17 @@ fun SleepScreen(
             // The score is a full-history latest (series.last), so it reads from `tilesModel` when
             // the selected day's model failed to build (#940): real data over a zeroed gauge.
             item {
+                NightDateBar(
+                    offset = nightOffset,
+                    lastIndex = max(navDays.lastIndex, 0),
+                    nightLabel = nightLabel,
+                    clock = navHeaderClockLabel(night?.clockLabel, navDays, nightOffset, is24h),
+                    onNavigate = { nightOffset = it },
+                    session = night?.session,
+                    onPickNightDate = onPickNightDate,
+                )
+            }
+            item {
                 RestHero(
                     // The DISPLAYED night's score (keyed by its wake-day), so the hero tracks the
                     // ◀/▶-navigated night instead of freezing on the full-history latest. When no night
@@ -733,7 +736,7 @@ fun SleepScreen(
                         onClick = { showSleepArrange = true },
                         colors = ButtonDefaults.textButtonColors(contentColor = Palette.textTertiary),
                     ) {
-                        Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.sleep_customize_title), modifier = Modifier.size(Metrics.iconSmall))
+                        Icon(RexIcons.Adjust, contentDescription = stringResource(R.string.sleep_customize_title), modifier = Modifier.size(Metrics.iconSmall))
                         Spacer(Modifier.width(Metrics.space4))
                         // Concise verb on the affordance (the full "Customize Sleep" title is the icon's a11y
                         // label + the sheet header); reuses Today's generic "Customize" action string.
@@ -800,10 +803,6 @@ fun SleepScreen(
                 // #2199: never the SleepModel's label here — that model resolves to the NEWEST night, not
                 // the browsed one. See navHeaderClockLabel, where the rule and its tests live.
                 clock = navHeaderClockLabel(night?.clockLabel, navDays, nightOffset, is24h),
-                nightOffset = nightOffset,
-                lastIndex = max(navDays.lastIndex, 0),
-                nightLabel = nightLabel,
-                onNavigate = { nightOffset = it },
                 session = night?.session,
                 heroGroup = night?.heroGroup.orEmpty(),
                 onUpdateTimes = { s, start, end ->
@@ -891,7 +890,6 @@ fun SleepScreen(
                         }.getOrDefault(sleeps)
                     }
                 },
-                onPickNightDate = onPickNightDate,
                 napBlocks = night?.napBlocks ?: emptyList(),
                 habitualMidsleepSec = habitualMidsleep,
                 motionEpochs = night?.groupMotion ?: emptyList(),
@@ -1010,10 +1008,10 @@ fun SleepScreen(
 private fun SleepAlarmsEntry(onOpenAlarms: () -> Unit) {
     NoopCard(modifier = Modifier.clickable(onClick = onOpenAlarms), tint = Palette.restColor) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-            Icon(Icons.Filled.Alarm, contentDescription = null, tint = Palette.restColor)
+            Icon(RexIcons.Alarm, contentDescription = null, tint = Palette.restColor)
             Text(stringResource(R.string.nav_alarms), style = NoopType.headline, color = Palette.textPrimary,
                  modifier = Modifier.weight(1f))
-            Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = Palette.textTertiary)
+            Icon(RexIcons.Chevron, contentDescription = null, tint = Palette.textTertiary)
         }
     }
 }
@@ -1040,7 +1038,7 @@ internal fun SleepMarkCard(onMark: (SleepMarkType) -> Unit) {
                     color = Palette.textTertiary,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-                    Button(
+                    RexButton(
                         onClick = { onMark(SleepMarkType.BEDTIME) },
                         modifier = Modifier.weight(1f).semantics { contentDescription = uiString(R.string.l10n_sleep_screen_log_going_to_sleep_6c2b519d) },
                         colors = ButtonDefaults.buttonColors(
@@ -1048,11 +1046,11 @@ internal fun SleepMarkCard(onMark: (SleepMarkType) -> Unit) {
                             contentColor = Palette.textPrimary,
                         ),
                     ) {
-                        Icon(Icons.Filled.Bedtime, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(RexIcons.Moon, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(uiString(R.string.l10n_sleep_screen_going_to_sleep_9c6c63fd), style = NoopType.subhead)
                     }
-                    Button(
+                    RexButton(
                         onClick = { onMark(SleepMarkType.WAKE) },
                         modifier = Modifier.weight(1f).semantics { contentDescription = uiString(R.string.l10n_sleep_screen_log_waking_up_2f9c230e) },
                         colors = ButtonDefaults.buttonColors(
@@ -1060,7 +1058,7 @@ internal fun SleepMarkCard(onMark: (SleepMarkType) -> Unit) {
                             contentColor = Palette.textPrimary,
                         ),
                     ) {
-                        Icon(Icons.Filled.WbSunny, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Outlined.WbSunny, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(uiString(R.string.l10n_sleep_screen_i_m_awake_2caf0e7f), style = NoopType.subhead)
                     }
@@ -1109,7 +1107,7 @@ private fun SleepUndoBanner(undo: SleepUndoState, onUndo: () -> Unit) {
     val message = when {
         undo.fromEdit -> uiString(R.string.l10n_sleep_screen_sleep_outside_the_new_times_was_6229881e)
         session.userEdited -> "Sleep deleted."
-        else -> "Sleep deleted. NOOP won't detect sleep between $startText and $endText again."
+        else -> uiString(R.string.sleep_deleted_suppressed, startText, endText)
     }
     NoopCard(tint = Palette.restColor) {
         Row(
@@ -1227,7 +1225,7 @@ private fun DeletedSleepWindowsCard(
 // fill is a translucent near-black (mock rgba(13,14,20,.80)) so the card floats OVER the day-of-sky and the
 // vessel + white count-up number stay crisp — the CARD does the contrast work, not a muted sky. Radius 26 +
 // a white@0.11 hairline give the frosted-glass edge. Same constants as the liquid Today heroCard.
-private val LIQUID_HERO_RADIUS: Dp = 26.dp
+private val LIQUID_HERO_RADIUS: Dp = Metrics.cardRadius
 
 // MARK: - 0. REST HERO — liquid sky + sleep-performance vessel (liquid restyle)
 //
@@ -1254,28 +1252,25 @@ private fun RestHero(score: Double?, asleepMin: Double?, source: String, overlin
                 .border(1.dp, Palette.heroBorder.copy(alpha = Palette.heroBorder.alpha * CardAppearance.opacity), RoundedCornerShape(LIQUID_HERO_RADIUS)),
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(Metrics.space24),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth().padding(Metrics.cardPadding),
                 verticalArrangement = Arrangement.spacedBy(Metrics.space14),
             ) {
                 if (score != null) {
-                    // The sleep-performance score as a liquid VESSEL, filled to score/100 in the Rest colour
-                    // (the SAME recovery-colour scale the BevelGauge tipColor used), with the number counting
-                    // up over it. The vessel runs live (slosh + tilt) since a real value is loaded. Mirrors
-                    // the Today HeroScoreVessel.
-                    SleepHeroVessel(
-                        fraction = (score / 100.0).coerceIn(0.0, 1.0),
+                    RexReadout(
                         value = score,
-                        tint = Palette.restColor,
-                        diameter = 184.dp,
+                        format = { it.roundToInt().toString() },
+                        fraction = (score / 100.0).coerceIn(0.0, 1.0).toFloat(),
+                        color = Palette.restColor,
+                        unit = uiString(R.string.today_score_out_of, "100"),
+                        meaning = sleepScoreWord(score),
+                        start = "0",
+                        end = "100",
                     )
-                    Text(sleepScoreWord(score), style = NoopType.subhead, color = Palette.textSecondary)
                 } else {
                     // No 0–100 score for the night — lead with hours slept as a big rounded headline
                     // whose minutes tick up on appear (the same count-up the scored hero rolls). Mirrors the
                     // macOS SleepView.restHero CountUpText fallback.
                     Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(Metrics.space4),
                         modifier = Modifier.padding(vertical = Metrics.space16),
                     ) {
@@ -1283,7 +1278,7 @@ private fun RestHero(score: Double?, asleepMin: Double?, source: String, overlin
                             value = asleepMin ?: 0.0,
                             format = { durationText(it) },
                             style = NoopType.number(46f),
-                            color = Palette.restBright,
+                            color = Palette.textPrimary,
                         )
                         Text(uiString(R.string.l10n_sleep_screen_asleep_last_night_b969b068), style = NoopType.subhead, color = Palette.textSecondary)
                     }
@@ -1291,37 +1286,6 @@ private fun RestHero(score: Double?, asleepMin: Double?, source: String, overlin
                 SourceBadge(text = source, tint = Palette.restColor)
             }
         }
-    }
-}
-
-/**
- * The sleep-performance score as a liquid VESSEL with the value counting up over it — the liquid Sleep hero
- * element, the Today `HeroScoreVessel` idiom. A [LiquidVessel] fills to [fraction] (0..1) in [tint], sized to
- * [diameter]; over it a [CountUpText] rolls the number up to [value] (white, tabular, a soft shadow so it
- * reads on the vessel). The number is hit-transparent (clearAndSetSemantics + no clickable) so a tap falls
- * THROUGH to the vessel — LiquidVessel owns its own tap→splash+haptic. `animated = true`: a real score is
- * always loaded when this is drawn (the no-score branch shows the hours headline instead).
- */
-@Composable
-private fun SleepHeroVessel(fraction: Double, value: Double, tint: Color, diameter: Dp) {
-    Box(modifier = Modifier.size(diameter), contentAlignment = Alignment.Center) {
-        LiquidVessel(
-            value = fraction.coerceIn(0.0, 1.0),
-            tint = tint,
-            animated = true,
-            modifier = Modifier.size(diameter),
-        )
-        // Count-up number over the vessel — white, tabular, a soft shadow for legibility, hit-transparent so
-        // the tap reaches the vessel (splash). Size ≈ diameter × 0.27 (the Today 96→26 ratio), capped.
-        val numberSp = (diameter.value * 0.27f).coerceIn(20f, 52f)
-        CountUpText(
-            value = value,
-            format = { it.roundToInt().toString() },
-            style = NoopType.number(numberSp, weight = FontWeight.Bold)
-                .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
-            color = Color.White,
-            modifier = Modifier.clearAndSetSemantics {},
-        )
     }
 }
 
@@ -1335,12 +1299,6 @@ private fun Hero(
     // the ring's RAW on-device stages. Read/UI only. Mirrors macOS Repository.activeDeviceIsOura.
     activeIsOura: Boolean = false,
     clock: String?,
-    nightOffset: Int,
-    lastIndex: Int,
-    // #1311: the calendar-aware "N nights ago" label for the shown night, computed by the caller from
-    // navDays so a skipped no-data night doesn't desync the count. Used by the overline + nav header.
-    nightLabel: String,
-    onNavigate: (Int) -> Unit,
     session: SleepSession? = null,
     // #1537: the night's HR buckets for the Classic view's heart-rate line, loaded by the caller (which
     // holds the repo) and passed in like every other input here. Empty = nothing to draw.
@@ -1351,7 +1309,6 @@ private fun Hero(
     onUpdateTimes: (SleepSession, Long, Long) -> Unit = { _, _, _ -> },
     onDeleteSession: (SleepSession) -> Unit = {},
     onAddNap: (Long, Long) -> Unit = { _, _ -> },
-    onPickNightDate: ((LocalDate) -> Unit)? = null,
     napBlocks: List<SleepSession> = emptyList(),
     // The LEARNED habitual midsleep the engine threaded into the daily total, passed to the main-night
     // selector so the "why this is your main sleep" reason matches the block the hero shows — for a
@@ -1377,9 +1334,9 @@ private fun Hero(
     windowWakeTs: Long? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-        NightNavHeader(nightOffset, nightLabel, lastIndex, clock, onNavigate, session,
+        NightEditHeader(clock, session,
             heroGroup = heroGroup, onUpdateTimes = onUpdateTimes, onDeleteSession = onDeleteSession,
-            onAddNap = onAddNap, onPickNightDate = onPickNightDate)
+            onAddNap = onAddNap)
         // The night's clock window — when you fell asleep and when you woke — as its own clearly
         // labelled row. These were only ever in the nav-header's trailing caption, which truncates
         // between the two chevrons on a phone, so in practice the two times people look for first
@@ -1883,7 +1840,7 @@ private fun MainSleepFooter(
                         .semantics { contentDescription = uiString(R.string.l10n_sleep_screen_why_this_is_your_main_sleep_71efd756) },
                 ) {
                     Icon(
-                        Icons.Filled.Info,
+                        RexIcons.InfoCircle,
                         contentDescription = null,
                         tint = Palette.restColor,
                         modifier = Modifier.size(16.dp),
@@ -1973,7 +1930,7 @@ private fun NapRow(
                     },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Filled.Bedtime, contentDescription = null, tint = Palette.restColor, modifier = Modifier.size(18.dp))
+                Icon(RexIcons.Moon, contentDescription = null, tint = Palette.restColor, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(Metrics.space10))
                 Column {
                     Text(window, style = NoopType.body, color = Palette.textPrimary)
@@ -1983,7 +1940,7 @@ private fun NapRow(
             // Each action gets a 48dp IconButton touch target and keeps its own contentDescription.
             IconButton(onClick = { showWhy = !showWhy }) {
                 Icon(
-                    Icons.Filled.Info,
+                    RexIcons.InfoCircle,
                     contentDescription = uiString(R.string.l10n_sleep_screen_why_this_is_logged_as_a_83ed7c06),
                     tint = Palette.restColor,
                     modifier = Modifier.size(18.dp),
@@ -1991,7 +1948,7 @@ private fun NapRow(
             }
             IconButton(onClick = { editingStart = true }) {
                 Icon(
-                    Icons.Filled.Edit,
+                    Icons.Outlined.Edit,
                     contentDescription = if (nap.userEdited) "Edit nap times (edited)" else "Edit nap times",
                     tint = Palette.restColor,
                     modifier = Modifier.size(18.dp),
@@ -1999,7 +1956,7 @@ private fun NapRow(
             }
             IconButton(onClick = { onDeleteNap(nap) }) {
                 Icon(
-                    Icons.Filled.DeleteOutline,
+                    Icons.Outlined.DeleteOutline,
                     contentDescription = uiString(R.string.l10n_sleep_screen_delete_this_nap_1adf0a3f),
                     tint = Palette.textTertiary,
                     modifier = Modifier.size(18.dp),
@@ -2165,7 +2122,7 @@ private fun StageTimelineRow(
     onTap: () -> Unit,
 ) {
     val segColor = if (dimmed) Palette.textTertiary.copy(alpha = 0.55f) else color
-    val pctColor = if (dimmed) Palette.textTertiary else color
+    val pctColor = if (dimmed) Palette.textTertiary else Palette.textSecondary
     val shape = RoundedCornerShape(Metrics.stageRowCorner)
     Column(
         verticalArrangement = Arrangement.spacedBy(Metrics.space6),
@@ -2182,7 +2139,7 @@ private fun StageTimelineRow(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                label.uppercase(Locale.getDefault()),
+                label,
                 style = NoopType.overline,
                 color = Palette.textPrimary,
                 maxLines = 1,

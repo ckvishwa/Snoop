@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -117,14 +115,10 @@ fun IntelligenceScreen(vm: AppViewModel) {
             }
         } else {
             item {
-                // Header row: section label left, range control right. Lets you narrow the
+                // Section label, then the range control. Lets you narrow the
                 // per-day list to a recent window (lexicographic YYYY-MM-DD compare == chronological).
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Metrics.gap),
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+                    Column {
                         Overline("Recent")
                         Text(uiString(R.string.l10n_intelligence_screen_by_day_2e5d14ca), style = NoopType.title2, color = Palette.textPrimary)
                     }
@@ -246,7 +240,7 @@ private fun ExplainerCard(effortScale: EffortScale) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    Icons.Filled.AutoAwesome,
+                    RexIcons.Coach,
                     contentDescription = null,
                     tint = Palette.chargeColor,
                     modifier = Modifier.size(20.dp),
@@ -272,7 +266,7 @@ private fun EmptyNote() {
             verticalAlignment = Alignment.Top,
         ) {
             Icon(
-                Icons.Filled.AutoAwesome,
+                RexIcons.Coach,
                 contentDescription = null,
                 tint = Palette.chargeColor,
                 modifier = Modifier.size(18.dp),
@@ -434,7 +428,7 @@ private fun DayCard(d: DailyMetric, effortScale: EffortScale) {
 private fun DayStat(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(
-            label.uppercase(),
+            label,
             style = NoopType.footnote,
             color = Palette.textTertiary,
             maxLines = 1,

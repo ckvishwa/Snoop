@@ -3,7 +3,6 @@ package com.noop.ui
 import com.noop.R
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.HourglassEmpty
-import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -15,7 +14,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 // — macOS, Android, the repo CHANGELOG.md — tells the exact same story.
 //
 // Icon mapping (SF Symbol → Material, all verified to resolve in material-icons-extended):
-//   flask           → Icons.Outlined.Science        (independent / experimental)
+//   flask           → RexIcons.Flask        (independent / experimental)
 //   checkmark.seal  → Icons.Outlined.VerifiedUser   (the supported path)
 //   hourglass       → Icons.Outlined.HourglassEmpty (scores build over time)
 //   lock.shield     → Icons.Outlined.Shield         (everything stays on-device)
@@ -2740,7 +2739,7 @@ object AppChangelog {
 
     val expectations: List<Expectation> = listOf(
         Expectation(
-            icon = Icons.Outlined.Science,
+            icon = RexIcons.Flask,
             title = uiString(R.string.l10n_app_changelog_independent_and_experimental_f9b65317),
             body = uiString(R.string.onboarding_expectation_independent_body),
         ),

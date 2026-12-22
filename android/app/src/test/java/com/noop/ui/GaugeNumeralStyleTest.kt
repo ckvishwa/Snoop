@@ -12,8 +12,7 @@ import org.junit.Test
  * house style on BOTH platforms, so this is a preference rather than a defect: `BOLD` stays the default
  * and nothing moves for anyone who does not ask.
  *
- * Only the WEIGHT is offered. The size is pinned to the iOS 96-to-26 ratio at the call site, and moving
- * one platform alone would break an alignment that was chosen on purpose.
+ * Only the WEIGHT is offered. The size belongs to the layout, not to the preference.
  */
 class GaugeNumeralStyleTest {
 
@@ -32,37 +31,24 @@ class GaugeNumeralStyleTest {
     }
 
     /**
-     * The gauge numeral must read the preference, and only the weight may depend on it.
+     * The hero numerals must read the preference, and only the weight may depend on it.
      *
-     * Source-asserted because the call site is a Composable over an animated vessel with no unit seam.
-     * The second half matters as much as the first: a size that followed a preference would break the
-     * cross-platform ratio the comment above it records.
+     * Source-asserted because the call site is a Composable with no unit seam. Every hero number goes
+     * through the one function, so the three scores cannot follow different rules.
      */
     @Test fun theGaugeNumeralFollowsThePreferenceButItsSizeDoesNot() {
-        val src = todaySource()
-        val start = src.indexOf("val numberSp = ")
-        if (start < 0) throw AssertionError("the gauge numeral sizing was not found")
-        val body = src.substring(start, src.indexOf("\n        }", start))
+        val src = heroSource()
+        val body = src.substringAfter("private fun heroNumeral(", "").substringBefore("\n\n")
         assertTrue(
             "the numeral weight must follow AppearancePrefs:\n$body",
             body.contains("AppearancePrefs.gaugeNumerals == GaugeNumeralStyle.SOFT"),
         )
-        assertTrue(
-            "SOFT must fall back to the NoopType.number default weight",
-            body.contains("FontWeight.SemiBold"),
-        )
-        assertTrue(
-            "the size stays the iOS-matched ratio, not a preference",
-            body.contains("(diameter.value * 0.27f).coerceIn(20f, 30f)"),
-        )
-        // CODE only. This passed by luck: the comment above the call site happens not to spell
-        // "GaugeNumeralStyle", and would have failed the assertion if it did. The same shape bit
-        // `BodyClockDialLayoutTests` an hour earlier, where prose describing a rule tripped the rule.
-        val sizingCode = body.substringBefore("style = NoopType.number(")
-            .lines().filterNot { it.trimStart().startsWith("//") }
-        assertFalse(
-            "the SIZE must not depend on the preference; only the weight may",
-            sizingCode.any { it.contains("GaugeNumeralStyle") },
+        assertTrue("SOFT must be a lighter weight", body.contains("style.copy(fontWeight = FontWeight.Medium)"))
+        assertFalse("the SIZE must not depend on the preference", body.contains("fontSize"))
+        assertEquals(
+            "every display numeral in the hero goes through heroNumeral",
+            Regex("NoopType\\.display\\(").findAll(src).count(),
+            Regex("heroNumeral\\(NoopType\\.display\\(").findAll(src).count(),
         )
     }
 
@@ -85,7 +71,7 @@ class GaugeNumeralStyleTest {
         )
     }
 
-    private fun todaySource(): String = read("android/app/src/main/java/com/noop/ui/TodayScreen.kt")
+    private fun heroSource(): String = read("android/app/src/main/java/com/noop/ui/TodayHero.kt")
     private fun backupSource(): String = read("android/app/src/main/java/com/noop/data/BackupSettings.kt")
 
     private fun read(relative: String): String {

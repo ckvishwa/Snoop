@@ -23,15 +23,11 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -136,7 +132,7 @@ private fun CoachSetup(vm: CoachViewModel) {
     NoopCard(padding = 20.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Filled.Lock, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
+                Icon(Icons.Outlined.Lock, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
                 Text(uiString(R.string.l10n_coach_screen_connect_a_provider_6967f288), style = NoopType.headline, color = Palette.textPrimary)
             }
             Text(
@@ -351,7 +347,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit) {
                 Spacer(Modifier.width(8.dp))
                 val settingsInteraction = remember { MutableInteractionSource() }
                 Icon(
-                    Icons.Filled.Tune,
+                    RexIcons.Adjust,
                     contentDescription = uiString(R.string.coach_settings),
                     tint = Palette.textSecondary,
                     modifier = Modifier
@@ -364,7 +360,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit) {
                 Spacer(Modifier.width(4.dp))
                 val keyInteraction = remember { MutableInteractionSource() }
                 Icon(
-                    Icons.Filled.Edit,
+                    Icons.Outlined.Edit,
                     contentDescription = uiString(R.string.coach_key_rejected_action),
                     tint = Palette.textSecondary,
                     modifier = Modifier
@@ -506,7 +502,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Speed,
+                        imageVector = RexIcons.Gauge,
                         contentDescription = null,
                         modifier = Modifier.size(10.dp),
                         tint = Palette.textTertiary,
@@ -710,7 +706,7 @@ internal fun ModelDropdown(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(selected, style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
-            Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = Palette.textSecondary)
+            Icon(Icons.Outlined.ArrowDropDown, contentDescription = null, tint = Palette.textSecondary)
         }
         DropdownMenu(
             expanded = expanded,
@@ -837,7 +833,7 @@ internal fun RefreshModelsButton(
             CircularProgressIndicator(modifier = Modifier.size(13.dp), strokeWidth = 2.dp, color = Palette.accent)
         } else {
             Icon(
-                Icons.Filled.Refresh,
+                RexIcons.Refresh,
                 contentDescription = null,
                 tint = if (active) Palette.accent else Palette.textTertiary,
                 modifier = Modifier.size(14.dp),
@@ -1063,7 +1059,7 @@ private fun MicButton(
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            if (isRecording) Icons.Filled.Stop else Icons.Filled.Mic,
+            if (isRecording) Icons.Outlined.Stop else Icons.Outlined.Mic,
             contentDescription = null,
             tint = tint,
             modifier = Modifier.size(20.dp),
@@ -1095,7 +1091,7 @@ private fun SendButton(enabled: Boolean, sending: Boolean, onClick: () -> Unit) 
             CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = Palette.accent)
         } else {
             Icon(
-                Icons.AutoMirrored.Filled.Send,
+                RexIcons.Send,
                 contentDescription = null,
                 tint = if (enabled) Palette.surfaceBase else Palette.textTertiary,
                 modifier = Modifier.size(20.dp),
@@ -1113,7 +1109,7 @@ private fun PrivacyNote(local: Boolean = false) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Icon(Icons.Filled.Lock, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(13.dp))
+        Icon(Icons.Outlined.Lock, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(13.dp))
         Text(
             if (local)
                 "The coach talks only to the server URL you set. Point it at a local model to " +

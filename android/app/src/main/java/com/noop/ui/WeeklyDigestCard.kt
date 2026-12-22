@@ -14,10 +14,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -226,7 +225,7 @@ private fun FocalRow(line: String) {
         modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = line },
     ) {
         Icon(
-            Icons.Filled.AutoAwesome,
+            RexIcons.Coach,
             contentDescription = null,
             tint = Palette.accent,
             modifier = Modifier.size(16.dp),
@@ -266,9 +265,9 @@ private fun MetricRow(s: WeeklyMetricSummary, effortScale: EffortScale) {
 private fun DeltaChip(s: WeeklyMetricSummary) {
     val tone = chipTone(s)
     val arrow: ImageVector = when {
-        s.wowDelta > 0 -> Icons.Filled.ArrowUpward
-        s.wowDelta < 0 -> Icons.Filled.ArrowDownward
-        else -> Icons.Filled.Remove
+        s.wowDelta > 0 -> Icons.Outlined.ArrowUpward
+        s.wowDelta < 0 -> Icons.Outlined.ArrowDownward
+        else -> Icons.Outlined.Remove
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,

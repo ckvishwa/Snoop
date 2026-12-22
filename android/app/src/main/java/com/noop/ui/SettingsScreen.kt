@@ -38,45 +38,31 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Autorenew
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.BatteryStd
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.Brightness6
-import androidx.compose.material.icons.filled.ViewAgenda
-import androidx.compose.material.icons.filled.Campaign
-import androidx.compose.material.icons.filled.Cancel
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.IosShare
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SaveAlt
-import androidx.compose.material.icons.filled.Science
-import androidx.compose.material.icons.filled.Sensors
-import androidx.compose.material.icons.filled.Straighten
-import androidx.compose.material.icons.filled.CloudSync
-import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.Upload
-import androidx.compose.material.icons.filled.Vibration
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.Brightness6
+import androidx.compose.material.icons.outlined.Campaign
+import androidx.compose.material.icons.outlined.Cancel
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Sensors
+import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material.icons.outlined.Upload
+import androidx.compose.material.icons.outlined.Vibration
+import androidx.compose.material.icons.outlined.ViewAgenda
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.SliderDefaults
@@ -755,7 +741,7 @@ fun SettingsScreen(
     // Display-only; the stored value never changes. Mirrors into local state like the toggles above.
     var effortScale by remember { mutableStateOf(UnitPrefs.effortScale(context)) }
 
-    // App icon (v3 "Titanium & Gold") — machined-titanium (.IconDefault) or blued-titanium (.IconNavy).
+    // App icon: dark (.IconDefault) or light (.IconNavy, the alias name kept for installed launchers).
     // SharedPreferences isn't reactive, so the segmented control drives this local mirror; flipping it
     // enables exactly one launcher alias via PackageManager (see setAppIcon below).
     var appIconNavy by remember { mutableStateOf(NoopPrefs.appIconNavy(context)) }
@@ -866,15 +852,15 @@ fun SettingsScreen(
             when (result) {
                 is DataBackup.ImportResult.NeedsRestart -> Toast.makeText(
                     context,
-                    "Backup imported. Fully close and reopen NOOP for it to take effect.",
+                    "Backup imported. Fully close and reopen REX for it to take effect.",
                     Toast.LENGTH_LONG,
                 ).show()
-                is DataBackup.ImportResult.Failed -> backupFailure = result.message
+                is DataBackup.ImportResult.Failed -> backupFailure = brandText(result.message)
                 // #1807: refused ONLY for size, which is recoverable — offer to go ahead rather than
                 // ending on a Toast the user can do nothing about. The cap is a decompression guard
                 // against a hostile archive; a backup they just picked out of their own files is not
                 // that threat, and refusing outright strands real history.
-                is DataBackup.ImportResult.TooLarge -> oversizeRestore = uri to result.message
+                is DataBackup.ImportResult.TooLarge -> oversizeRestore = uri to brandText(result.message)
             }
         }
     }
@@ -917,7 +903,7 @@ fun SettingsScreen(
 
     ScreenScaffold(
         title = uiString(R.string.l10n_settings_screen_settings_c7f73bb5),
-        subtitle = "Your numbers, your strap, and how NOOP works. All on this phone.",
+        subtitle = "Your numbers, your strap, and how REX works. All on this phone.",
         // LIQUID SKY BACKDROP (the pilot pattern — LiquidScreenSky.kt): the static time-of-day sky settles
         // into the theme canvas behind the top of the list, exactly like the liquid Today. This is a long,
         // scroll-heavy list with NO hero gauge, so the liquid finish here is just the sky + liquidPress on
@@ -958,7 +944,7 @@ fun SettingsScreen(
         SettingsCard(
             icon = Icons.Outlined.AccountCircle,
             title = uiString(R.string.l10n_settings_screen_profile_photo_33f385bb),
-            blurb = "Optional. Add a photo for the avatar in the top-left. Stored only on this phone. NOOP is offline, so it's never uploaded.",
+            blurb = "Optional. Add a photo for the avatar on Today. Stored only on this phone. REX is offline, so it's never uploaded.",
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
@@ -1278,7 +1264,7 @@ fun SettingsScreen(
                         color = if (profile.stepsManualCoefficient > 0) Palette.accent else Palette.textTertiary,
                     )
                     Icon(
-                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        RexIcons.Chevron,
                         contentDescription = null,
                         tint = Palette.textTertiary,
                         modifier = Modifier.size(18.dp),
@@ -1294,7 +1280,7 @@ fun SettingsScreen(
 
         // --- Daily cycle ---
         SettingsCard(
-            icon = Icons.Filled.Autorenew,
+            icon = RexIcons.Refresh,
             title = uiString(R.string.settings_day_cycle_title),
             blurb = uiString(R.string.settings_day_cycle_description),
         ) {
@@ -1328,7 +1314,7 @@ fun SettingsScreen(
         // --- Units ---
         // Independent body and exercise-distance choices plus temperature/effort overrides. Display-only.
         SettingsCard(
-            icon = Icons.Filled.Straighten,
+            icon = Icons.Outlined.Straighten,
             title = uiString(R.string.l10n_settings_screen_units_12748281),
             blurb = uiString(R.string.units_settings_blurb),
         ) {
@@ -1464,7 +1450,7 @@ fun SettingsScreen(
 
         // --- Appearance (Theme) ---
         SettingsCard(
-            icon = Icons.Filled.Brightness6,
+            icon = Icons.Outlined.Brightness6,
             title = uiString(R.string.l10n_settings_screen_appearance_41def7a0),
             blurb = uiString(R.string.settings_appearance_detail),
         ) {
@@ -1864,7 +1850,7 @@ fun SettingsScreen(
         // other two had nowhere to go. Grouped, the size and transparency read as what they are: choices
         // about the same bar the toggles above them move and hide.
         SettingsCard(
-            icon = Icons.Filled.ViewAgenda,
+            icon = Icons.Outlined.ViewAgenda,
             title = uiString(R.string.l10n_settings_screen_bottom_bar_f84098a9),
             blurb = uiString(R.string.l10n_settings_screen_how_the_navigation_bar_looks_f186b099),
         ) {
@@ -1934,7 +1920,7 @@ fun SettingsScreen(
                     ) {
                         Text(scaleLabel(BottomBarStyleStore.scale), style = NoopType.subhead,
                              color = Palette.textPrimary)
-                        Icon(Icons.Filled.ArrowDropDown, contentDescription = null,
+                        Icon(Icons.Outlined.ArrowDropDown, contentDescription = null,
                              tint = Palette.textSecondary)
                     }
                     DropdownMenu(expanded = sizeMenuOpen, onDismissRequest = { sizeMenuOpen = false }) {
@@ -2072,20 +2058,20 @@ fun SettingsScreen(
             }
         }
 
-        // --- App icon (v3 "Titanium & Gold") ---
-        // Two staged launcher icons — machined titanium (default) and blued/dark-blue titanium. The
+        // --- App icon ---
+        // Two launcher icons, the REX mark on the dark canvas (default) and on the light one. The
         // swap is done by enabling exactly one <activity-alias> (.IconDefault / .IconNavy) at runtime;
         // the launcher may take a beat (or briefly disappear/redraw) while it re-reads the icon.
         SettingsCard(
-            icon = Icons.Filled.Palette,
+            icon = Icons.Outlined.Palette,
             title = uiString(R.string.l10n_settings_screen_app_icon_abde7a74),
-            blurb = "Choose how NOOP looks on your home screen. The launcher may take a moment to refresh the icon after you change it.",
+            blurb = "Choose how REX looks on your home screen. The launcher may take a moment to refresh the icon after you change it.",
         ) {
             SettingsFormRow(label = uiString(R.string.l10n_settings_screen_icon_716f63b9)) {
                 SegmentedPillControl(
                     items = listOf(false, true),
                     selection = appIconNavy,
-                    label = { if (it) "Blue Titanium" else "Titanium" },
+                    label = { if (it) "Light" else "Dark" },
                     onSelect = { navy ->
                         appIconNavy = navy
                         setAppIcon(context, navy)
@@ -2096,9 +2082,9 @@ fun SettingsScreen(
 
         // --- Strap ---
         SettingsCard(
-            icon = Icons.Filled.Sensors,
+            icon = Icons.Outlined.Sensors,
             title = uiString(R.string.l10n_settings_screen_strap_02b88eeb),
-            blurb = "NOOP pairs directly with your WHOOP over Bluetooth: no WHOOP app, no cloud.",
+            blurb = "REX pairs directly with your WHOOP over Bluetooth: no WHOOP app, no cloud.",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(
@@ -2130,7 +2116,7 @@ fun SettingsScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     NoopButton(
                         text = if (live.scanning) "Searching…" else "Re-scan",
-                        leadingIcon = Icons.Filled.Refresh,
+                        leadingIcon = RexIcons.Refresh,
                         kind = NoopButtonKind.Primary,
                         enabled = !live.scanning,
                         onClick = { requestScan() },
@@ -2138,7 +2124,7 @@ fun SettingsScreen(
 
                     NoopButton(
                         text = uiString(R.string.l10n_settings_screen_disconnect_ed28e068),
-                        leadingIcon = Icons.Filled.Cancel,
+                        leadingIcon = Icons.Outlined.Cancel,
                         kind = NoopButtonKind.Secondary,
                         enabled = live.connected || live.bonded,
                         onClick = { vm.disconnect() },
@@ -2191,7 +2177,7 @@ fun SettingsScreen(
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 NoopButton(
                                     text = uiString(R.string.l10n_settings_screen_rename_d3f4cb89),
-                                    leadingIcon = Icons.Filled.Edit,
+                                    leadingIcon = Icons.Outlined.Edit,
                                     kind = NoopButtonKind.Primary,
                                     enabled = live.bonded && nameDraft5.isNotBlank(),
                                     onClick = { vm.ble.renameStrap(nameDraft5) },
@@ -2200,7 +2186,7 @@ fun SettingsScreen(
                                 // check whether the write above did anything at all.
                                 NoopButton(
                                     text = uiString(R.string.l10n_settings_screen_check_current_name_read_only_acb2f01a),
-                                    leadingIcon = Icons.Filled.Search,
+                                    leadingIcon = Icons.Outlined.Search,
                                     kind = NoopButtonKind.Secondary,
                                     enabled = live.bonded,
                                     onClick = { vm.ble.probeAdvertisingName() },
@@ -2244,7 +2230,7 @@ fun SettingsScreen(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             NoopButton(
                                 text = uiString(R.string.l10n_settings_screen_rename_d3f4cb89),
-                                leadingIcon = Icons.Filled.Edit,
+                                leadingIcon = Icons.Outlined.Edit,
                                 kind = NoopButtonKind.Primary,
                                 enabled = live.bonded && nameDraft.isNotBlank(),
                                 onClick = { vm.ble.renameStrap(nameDraft) },
@@ -2605,7 +2591,7 @@ fun SettingsScreen(
                 // Diagnostics: export the strap connection log so people can attach it to a bug report.
                 NoopButton(
                     text = uiString(R.string.l10n_settings_screen_share_strap_log_for_bug_reports_b9802500),
-                    leadingIcon = Icons.Filled.Upload,
+                    leadingIcon = Icons.Outlined.Upload,
                     kind = NoopButtonKind.Secondary,
                     fullWidth = true,
                     enabled = !strapLogBusy,
@@ -2648,7 +2634,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(
-                            Icons.Filled.Info,
+                            RexIcons.InfoCircle,
                             contentDescription = null,
                             tint = Palette.accent,
                             modifier = Modifier.size(18.dp),
@@ -2680,13 +2666,13 @@ fun SettingsScreen(
         ) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.screenRowSpacing)) {
         SettingsCard(
-            icon = Icons.Filled.CloudSync,
+            icon = RexIcons.Refresh,
             title = uiString(R.string.nav_self_hosted_push),
             blurb = uiString(R.string.push_settings_row_detail),
         ) {
             NoopButton(
                 text = uiString(R.string.nav_self_hosted_push),
-                leadingIcon = Icons.Filled.CloudSync,
+                leadingIcon = RexIcons.Refresh,
                 kind = NoopButtonKind.Secondary,
                 fullWidth = true,
                 onClick = onOpenSelfHostedPush,
@@ -2697,7 +2683,7 @@ fun SettingsScreen(
         // the compatibility transition, but never render a second copy in everyday Settings.
         if (false && showFiveMGControls) {
         SettingsCard(
-            icon = Icons.Filled.Science,
+            icon = RexIcons.Flask,
             title = uiString(R.string.l10n_settings_screen_experimental_whoop_5_mg_41ef7041),
             blurb = "Normal WHOOP 5/MG recording and history sync are supported. These remaining controls are developer experiments for unmapped protocol features; they are not required for everyday use.",
         ) {
@@ -2991,13 +2977,13 @@ fun SettingsScreen(
                 if (deepData) {
                     NoopButton(
                         text = uiString(R.string.l10n_settings_screen_send_enable_sequence_to_strap_04ff8a22),
-                        leadingIcon = Icons.Filled.Bolt,
+                        leadingIcon = RexIcons.Bolt,
                         kind = NoopButtonKind.Primary,
                         enabled = live.encryptedBond && live.worn,
                         onClick = { vm.ble.enableWhoop5DeepData() },
                     )
                     Text(
-                        if (!live.encryptedBond) "Needs the full encrypted bond: close the official WHOOP app and pair the strap to NOOP first (a live-HR-only link can't carry the unlock)."
+                        if (!live.encryptedBond) uiString(R.string.deep_data_needs_bond)
                         else if (!live.worn) "Put the strap on first. The deep stream is on-wrist only."
                         else "Wear the strap, tap once, then let it sync and share your strap log.",
                         style = NoopType.caption,
@@ -3009,7 +2995,7 @@ fun SettingsScreen(
                     // required: the on-wrist gate exists because the R22 STREAM is on-wrist only.
                     NoopButton(
                         text = uiString(R.string.l10n_settings_screen_turn_deep_data_back_off_r22disable),
-                        leadingIcon = Icons.Filled.Cancel,
+                        leadingIcon = Icons.Outlined.Cancel,
                         kind = NoopButtonKind.Secondary,
                         enabled = live.encryptedBond && r22DisableReport != WhoopBleClient.WAITING_DEVICE_CONFIG_PROBE,
                         onClick = { vm.ble.disableWhoop5DeepData() },
@@ -3070,7 +3056,7 @@ fun SettingsScreen(
                     } else {
                         Text(
                             disableReport,
-                            style = NoopType.caption.copy(fontFamily = FontFamily.Monospace),
+                            style = NoopType.mono,
                             color = Palette.textSecondary,
                         )
                         NoopButton(
@@ -3093,9 +3079,9 @@ fun SettingsScreen(
         // --- Diagnostics (every model) --- the raw-sensor CSV export is split out of the 5/MG card so it
         // stays available on a WHOOP 4.0 too (#22): a 4.0 owner still needs it to share decoded streams.
         SettingsCard(
-            icon = Icons.Filled.Science,
+            icon = RexIcons.Flask,
             title = uiString(R.string.l10n_settings_screen_diagnostics_3af2279f),
-            blurb = "A read-only export of the decoded sensor streams NOOP already stores. Works on any strap. Nothing is written to your device, and nothing is uploaded.",
+            blurb = "A read-only export of the decoded sensor streams REX already stores. Works on any strap. Nothing is written to your device, and nothing is uploaded.",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 // --- Sleep staging (V2) — the DEFAULT engine after the 44-subject benchmark; toggle off to
@@ -3270,7 +3256,7 @@ fun SettingsScreen(
                 // data without a BLE stream (#308/#276/#322). On-device only; plain text, no BLE hex.
                 NoopButton(
                     text = uiString(R.string.l10n_settings_screen_export_raw_sensor_data_csv_a171b81e),
-                    leadingIcon = Icons.Filled.Upload,
+                    leadingIcon = Icons.Outlined.Upload,
                     kind = NoopButtonKind.Secondary,
                     fullWidth = true,
                     onClick = { scope.launch { RawSensorExport.export(context, vm.repo, vm.activeStrapId) } },
@@ -3287,7 +3273,7 @@ fun SettingsScreen(
                 // phone's own clock setting.
                 NoopButton(
                     text = uiString(R.string.l10n_settings_screen_buzz_the_time_on_your_strap_06fc879d),
-                    leadingIcon = Icons.Filled.Vibration,
+                    leadingIcon = Icons.Outlined.Vibration,
                     kind = NoopButtonKind.Secondary,
                     fullWidth = true,
                     onClick = {
@@ -3312,7 +3298,7 @@ fun SettingsScreen(
 
         // --- Health & wellness (v5 opt-in toggles) ---
         SettingsCard(
-            icon = Icons.Filled.Science,
+            icon = RexIcons.Flask,
             title = uiString(R.string.l10n_settings_screen_health_wellness_93475778),
             blurb = "Optional, on-device wellness signals. Each is off by default, computed only on this phone from data you already have, and never a medical diagnosis.",
         ) {
@@ -3373,7 +3359,7 @@ fun SettingsScreen(
                 SettingsRowDivider()
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_auto_detect_workouts_bed4cf2a),
-                    detail = "After a sync, NOOP looks over your recent heart rate for a sustained, raised stretch that looks like exercise and offers to save it. It only ever suggests. Nothing is saved until you tap Save, and you can dismiss any suggestion. Turning this off stops future suggestions; workouts already in your history remain. Deliberately conservative, so the odd workout may be missed. On this phone only.",
+                    detail = "After a sync, REX looks over your recent heart rate for a sustained, raised stretch that looks like exercise and offers to save it. It only ever suggests. Nothing is saved until you tap Save, and you can dismiss any suggestion. Turning this off stops future suggestions; workouts already in your history remain. Deliberately conservative, so the odd workout may be missed. On this phone only.",
                     checked = autoDetectWorkouts,
                     onCheckedChange = {
                         autoDetectWorkouts = it
@@ -3415,7 +3401,7 @@ fun SettingsScreen(
                 SettingsRowDivider()
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_stress_check_ins_haptic_bf2746ba),
-                    detail = "Lets NOOP notice a fresh HRV dip while you're still and offer a minute to breathe. \"Stress\" here is an autonomic proxy from your own baseline, never a diagnosis. The strap gives one light confirming buzz; no push notification.",
+                    detail = "Lets REX notice a fresh HRV dip while you're still and offer a minute to breathe. \"Stress\" here is an autonomic proxy from your own baseline, never a diagnosis. The strap gives one light confirming buzz; no push notification.",
                     checked = stressCheckIn,
                     onCheckedChange = {
                         stressCheckIn = it
@@ -3470,13 +3456,13 @@ fun SettingsScreen(
         // section 7). The strap log, recalibrate, scheduled export and experimental toggles also live there
         // on the same bindings, so this is a faster door to the full set without growing this screen.
         SettingsCard(
-            icon = Icons.Filled.BugReport,
+            icon = RexIcons.TestPipe,
             title = uiString(R.string.l10n_settings_screen_test_centre_37b36828),
             blurb = "Turn on a test for the thing that's wrong, wear the strap, then tap Report. Your strap log, recalibrate, scheduled export and experimental probes all live here too.",
         ) {
             NoopButton(
                 text = uiString(R.string.l10n_settings_screen_open_test_centre_a7fbe4e9),
-                leadingIcon = Icons.Filled.BugReport,
+                leadingIcon = RexIcons.TestPipe,
                 kind = NoopButtonKind.Secondary,
                 fullWidth = true,
                 onClick = onOpenTestCentre,
@@ -3491,9 +3477,9 @@ fun SettingsScreen(
         // and noop.recoveryBaselineEpoch (so HRV plus resting HR / respiration / skin temp re-anchor);
         // foldHistory drops every night before that epoch and re-seeds. Mirrors the iOS/Mac button.
         SettingsCard(
-            icon = Icons.Filled.Favorite,
+            icon = RexIcons.Heart,
             title = uiString(R.string.l10n_settings_screen_charge_d4e1aee4),
-            blurb = "Charge is NOOP's daily readiness score, learned from your own HRV, resting heart rate and more over time. Your history stays.",
+            blurb = "Charge is REX's daily readiness score, learned from your own HRV, resting heart rate and more over time. Your history stays.",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -3506,7 +3492,7 @@ fun SettingsScreen(
                 }
                 NoopButton(
                     text = uiString(R.string.l10n_settings_screen_recalibrate_charge_baseline_52a05a26),
-                    leadingIcon = Icons.Filled.Autorenew,
+                    leadingIcon = RexIcons.Refresh,
                     kind = NoopButtonKind.Secondary,
                     fullWidth = true,
                     modifier = Modifier.semantics { contentDescription = uiString(R.string.l10n_settings_screen_recalibrate_charge_baseline_52a05a26) },
@@ -3540,13 +3526,13 @@ fun SettingsScreen(
                             when (again) {
                                 is DataBackup.ImportResult.NeedsRestart -> Toast.makeText(
                                     context,
-                                    "Backup imported. Fully close and reopen NOOP for it to take effect.",
+                                    "Backup imported. Fully close and reopen REX for it to take effect.",
                                     Toast.LENGTH_LONG,
                                 ).show()
                                 // Same reason as the first attempt: these carry a next step, and a Toast
                                 // is where a next step goes to be truncated.
-                                is DataBackup.ImportResult.Failed -> backupFailure = again.message
-                                is DataBackup.ImportResult.TooLarge -> backupFailure = again.message
+                                is DataBackup.ImportResult.Failed -> backupFailure = brandText(again.message)
+                                is DataBackup.ImportResult.TooLarge -> backupFailure = brandText(again.message)
                             }
                         }
                     }) {
@@ -3642,7 +3628,7 @@ fun SettingsScreen(
                             vm.syncNow()
                             Toast.makeText(
                                 context,
-                                "Charge baseline reset. NOOP will re-learn it from tonight. Your history stays, and it takes a few nights to settle.",
+                                "Charge baseline reset. REX will re-learn it from tonight. Your history stays, and it takes a few nights to settle.",
                                 Toast.LENGTH_LONG,
                             ).show()
                         },
@@ -3657,9 +3643,9 @@ fun SettingsScreen(
         }
 
         SettingsCard(
-            icon = Icons.Filled.Storage,
+            icon = Icons.Outlined.Storage,
             title = uiString(R.string.l10n_settings_screen_backup_restore_a1616284),
-            blurb = "Move all your NOOP data to another phone. Export saves everything (history, sleeps, workouts, settings) to a single file you can copy across; import replaces this phone's data with a backup.",
+            blurb = "Move all your REX data to another phone. Export saves everything (history, sleeps, workouts, settings) to a single file you can copy across; import replaces this phone's data with a backup.",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 // Three equal-width buttons share the row (each takes a third via weight) — mirrors the
@@ -3708,7 +3694,7 @@ fun SettingsScreen(
                 }
 
                 SettingsNoteRow(
-                    icon = Icons.Filled.Info,
+                    icon = RexIcons.InfoCircle,
                     iconTint = Palette.textTertiary,
                     text = uiString(R.string.l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae),
                 )
@@ -3724,7 +3710,7 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Icon(
-                        Icons.Filled.Warning,
+                        Icons.Outlined.Warning,
                         contentDescription = null,
                         tint = Palette.statusWarning,
                         modifier = Modifier.size(16.dp),
@@ -3743,13 +3729,13 @@ fun SettingsScreen(
         // separate Backup & Sync screen; surface an entry here, right under the one-off Backup & restore,
         // since that's where a user looks for "turn on automatic backups".
         SettingsCard(
-            icon = Icons.Filled.CloudSync,
+            icon = RexIcons.Refresh,
             title = uiString(R.string.l10n_settings_screen_automatic_backups_8a772f3c),
-            blurb = "Have NOOP save a dated backup to a folder every day (around 1am) and keep the last several - so if data ever corrupts, restore the newest. Point the folder at Drive/Dropbox for off-device copies. Off until you switch it on.",
+            blurb = "Have REX save a dated backup to a folder every day (around 1am) and keep the last several - so if data ever corrupts, restore the newest. Point the folder at Drive/Dropbox for off-device copies. Off until you switch it on.",
         ) {
             NoopButton(
                 text = uiString(R.string.l10n_settings_screen_set_up_automatic_backups_00b4780c),
-                leadingIcon = Icons.Filled.CloudSync,
+                leadingIcon = RexIcons.Refresh,
                 kind = NoopButtonKind.Primary,
                 fullWidth = true,
                 onClick = onOpenBackupSync,
@@ -3758,16 +3744,16 @@ fun SettingsScreen(
 
         // --- About ---
         SettingsCard(
-            icon = Icons.Filled.Info,
+            icon = RexIcons.InfoCircle,
             title = uiString(R.string.l10n_settings_screen_about_6b21fb79),
-            blurb = "NOOP: all your data, none of the cloud.",
+            blurb = "REX: all your data, none of the cloud.",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text("NOOP", style = NoopType.title2, color = Palette.textPrimary)
+                    Text(uiString(R.string.app_name), style = NoopType.title2, color = Palette.textPrimary)
                     StatePill("v${BuildConfig.VERSION_NAME}", tone = StrandTone.Neutral, showsDot = false)
                 }
 
@@ -3821,7 +3807,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        OutlinedButton(
+                        RexOutlinedButton(
                             onClick = {
                                 if (!updChecking) {
                                     updChecking = true
@@ -3915,7 +3901,7 @@ fun SettingsScreen(
                                 )
                                 NoopButton(
                                     text = uiString(R.string.l10n_settings_screen_download_a479c9c3),
-                                    leadingIcon = Icons.Filled.Download,
+                                    leadingIcon = Icons.Outlined.Download,
                                     kind = NoopButtonKind.Primary,
                                     onClick = {
                                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(avail.url)))
@@ -3968,7 +3954,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(
-                            Icons.Filled.Campaign,
+                            Icons.Outlined.Campaign,
                             contentDescription = null,
                             tint = Palette.accent,
                             modifier = Modifier.size(18.dp),
@@ -4008,7 +3994,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(
-                            Icons.Filled.Science,
+                            RexIcons.Flask,
                             contentDescription = null,
                             tint = Palette.accent,
                             modifier = Modifier.size(18.dp),
@@ -4049,7 +4035,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(
-                            Icons.AutoMirrored.Filled.MenuBook,
+                            RexIcons.Notebook,
                             contentDescription = null,
                             tint = Palette.accent,
                             modifier = Modifier.size(18.dp),
@@ -4078,7 +4064,7 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.Top,
                 ) {
                     Icon(
-                        Icons.Filled.Info,
+                        RexIcons.InfoCircle,
                         contentDescription = null,
                         tint = Palette.statusWarning,
                         modifier = Modifier.size(16.dp),
@@ -4121,7 +4107,7 @@ fun SettingsScreen(
                         ) {
                             val intent = Intent(Intent.ACTION_SENDTO).apply {
                                 data = Uri.parse("mailto:$SUPPORT_EMAIL")
-                                putExtra(Intent.EXTRA_SUBJECT, "NOOP support")
+                                putExtra(Intent.EXTRA_SUBJECT, "REX support")
                             }
                             try {
                                 context.startActivity(intent)
@@ -4203,14 +4189,14 @@ fun SettingsScreen(
 
 private const val SUPPORT_EMAIL = "thenoopapp@gmail.com"
 
-// MARK: - App icon swap (v3 "Titanium & Gold")
+// MARK: - App icon swap
 
 /**
  * The two launcher-icon aliases declared in AndroidManifest.xml. Exactly one is ever enabled — the
  * enabled one is the app's home-screen entry point and supplies the launcher icon.
  */
-private const val ALIAS_DEFAULT = "com.noop.IconDefault" // machined titanium
-private const val ALIAS_NAVY = "com.noop.IconNavy"       // blued / dark-blue titanium
+private const val ALIAS_DEFAULT = "com.noop.IconDefault" // dark
+private const val ALIAS_NAVY = "com.noop.IconNavy"       // light
 
 /**
  * Persist the chosen launcher icon and flip the manifest aliases so exactly one is enabled:
@@ -4364,7 +4350,7 @@ private fun ThemePresetDropdown(current: ThemePreset, onSelect: (ThemePreset) ->
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(current.label, style = NoopType.subhead, color = Palette.textPrimary)
-            Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = Palette.textSecondary)
+            Icon(Icons.Outlined.ArrowDropDown, contentDescription = null, tint = Palette.textSecondary)
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             ThemePreset.selectable.forEach { p ->

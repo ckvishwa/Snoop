@@ -17,10 +17,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.ArrowDropUp
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.ArrowDropUp
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -407,8 +406,8 @@ fun TrendsExploreScreen(vm: AppViewModel) {
         // RANGE BAR , overline + title + the one segmented window control, with a caption
         // that flags a sparse auto-widen.
         item {
-        Row(verticalAlignment = Alignment.Top) {
-            Column(modifier = Modifier.weight(1f)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+            Column {
                 Overline(selected.category)
                 Text(selected.title, style = NoopType.title2, color = Palette.textPrimary)
                 // The plain-English one-liner for the three headline scores (Charge/Effort/Rest);
@@ -490,7 +489,7 @@ private fun DeepTimelineEntry(onClick: () -> Unit) {
                 )
             }
             Icon(
-                Icons.Filled.ChevronRight,
+                RexIcons.Chevron,
                 contentDescription = null,
                 tint = Palette.textTertiary,
             )
@@ -532,7 +531,7 @@ private fun MetricDropdown(
                 Text(selected.title, style = NoopType.headline, color = Palette.textPrimary)
             }
             Icon(
-                if (expanded) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
+                if (expanded) Icons.Outlined.ArrowDropUp else Icons.Outlined.ArrowDropDown,
                 contentDescription = stringResource(R.string.explore_pick_metric),
                 tint = if (expanded) Palette.accent else Palette.textSecondary,
             )
@@ -581,7 +580,7 @@ private fun MetricDropdown(
                                 )
                                 if (isSelected) {
                                     Icon(
-                                        Icons.Filled.Check,
+                                        Icons.Outlined.Check,
                                         contentDescription = null,
                                         tint = Palette.accent,
                                         modifier = Modifier.size(16.dp),

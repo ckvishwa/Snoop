@@ -14,13 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Autorenew
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
-import androidx.compose.material.icons.filled.Science
-import androidx.compose.material.icons.filled.Upload
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -155,7 +150,7 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
     ) {
         // --- Section 1: Domain test modes ---
         SettingsSectionTC(
-            icon = Icons.Filled.BugReport,
+            icon = RexIcons.TestPipe,
             title = uiString(R.string.l10n_test_centre_screen_test_modes_e21f1d3c),
             blurb = "Each test logs extra detail for one part of the app while you wear the strap, then bundles it for a bug report.",
         ) {
@@ -228,7 +223,7 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
         DiagnosticToolsCard(vm)
 
         SettingsSectionTC(
-            icon = Icons.AutoMirrored.Filled.DirectionsWalk,
+            icon = RexIcons.Shoe,
             title = stringResource(R.string.ground_truth_title),
             blurb = stringResource(R.string.ground_truth_test_centre_desc),
         ) {
@@ -242,7 +237,7 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
 
         if (is5MG) {
             SettingsSectionTC(
-                icon = Icons.Filled.Science,
+                icon = RexIcons.Flask,
                 title = stringResource(R.string.raw_diag_title),
                 blurb = "Developer tools for protocol research. These are separate from the bounded Raw Data Collector above.",
             ) {
@@ -293,7 +288,7 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
                     DeveloperToggleRow(
                         title = stringResource(R.string.raw_diag_clear_stale_bond),
                         detail = "When a bonded fast-path connect keeps dropping before it reaches a " +
-                            "session, the phone is holding a pairing the strap no longer honours. NOOP " +
+                            "session, the phone is holding a pairing the strap no longer honours. REX " +
                             "already shows the forget-and-re-pair guide at two failures; with this on it " +
                             "does that step for you at five, once, and only until the strap bonds again. " +
                             "It cannot make a strap that refuses pairing pair. Leave it off unless you " +
@@ -411,7 +406,7 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
                     )
                     NoopButton(
                         text = stringResource(R.string.raw_diag_share),
-                        leadingIcon = Icons.Filled.Upload,
+                        leadingIcon = Icons.Outlined.Upload,
                         kind = NoopButtonKind.Secondary,
                         fullWidth = true,
                         enabled = !rawCaptureBusy,
@@ -428,7 +423,7 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
                     )
                     NoopButton(
                         text = stringResource(R.string.raw_diag_export_log),
-                        leadingIcon = Icons.Filled.Upload,
+                        leadingIcon = Icons.Outlined.Upload,
                         kind = NoopButtonKind.Secondary,
                         fullWidth = true,
                         enabled = !rawAndLogBusy,
@@ -833,7 +828,7 @@ private fun DiagnosticToolsCard(vm: AppViewModel) {
     // instance from the Settings "Share strap log" button.
     var strapLogBusy by remember { mutableStateOf(false) }
     SettingsSectionTC(
-        icon = Icons.Filled.Info,
+        icon = RexIcons.InfoCircle,
         title = uiString(R.string.l10n_test_centre_screen_diagnostic_tools_04ba4d3f),
         blurb = "Your strap log, a Charge recalibrate, and the device environment. Nothing leaves the phone unless you share it.",
     ) {
@@ -841,7 +836,7 @@ private fun DiagnosticToolsCard(vm: AppViewModel) {
             // Strap log, the same exportLogText share the Settings Diagnostics button uses.
             NoopButton(
                 text = uiString(R.string.l10n_test_centre_screen_share_strap_log_for_bug_reports_b9802500),
-                leadingIcon = Icons.Filled.Upload,
+                leadingIcon = Icons.Outlined.Upload,
                 kind = NoopButtonKind.Secondary,
                 fullWidth = true,
                 enabled = !strapLogBusy,
@@ -863,7 +858,7 @@ private fun DiagnosticToolsCard(vm: AppViewModel) {
             // Recalibrate Charge baseline, the same Baselines.recalibrateRecoveryBaselines call.
             NoopButton(
                 text = uiString(R.string.l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26),
-                leadingIcon = Icons.Filled.Autorenew,
+                leadingIcon = RexIcons.Refresh,
                 kind = NoopButtonKind.Secondary,
                 fullWidth = true,
                 onClick = { showRecalibrate = true },
@@ -896,7 +891,7 @@ private fun DiagnosticToolsCard(vm: AppViewModel) {
                 ToggleRowTC(
                     title = "Polar debug logging",
                     description = "$identity.\nLogs this identification to the strap log on each connect, " +
-                        "so a Polar bug report shows the model NOOP resolved your strap to.",
+                        "so a Polar bug report shows the model REX resolved your strap to.",
                     checked = polarDebugLogging,
                     onCheckedChange = { polarDebugLogging = it; vm.setPolarDebugLogging(it) },
                 )
@@ -941,7 +936,7 @@ private fun DiagnosticToolsCard(vm: AppViewModel) {
             }
             NoopButton(
                 text = "Share captured log",
-                leadingIcon = Icons.Filled.Upload,
+                leadingIcon = Icons.Outlined.Upload,
                 kind = NoopButtonKind.Secondary,
                 fullWidth = true,
                 enabled = !captureShareBusy,
@@ -1004,14 +999,14 @@ private fun ExportCard(vm: AppViewModel, onReport: () -> Unit) {
     var keepMenu by remember { mutableStateOf(false) }
     var showClearConfirm by remember { mutableStateOf(false) }
     SettingsSectionTC(
-        icon = Icons.Filled.Upload,
+        icon = Icons.Outlined.Upload,
         title = uiString(R.string.l10n_test_centre_screen_export_f3e4fadb),
-        blurb = "Report a bug with your log, or have NOOP drop a daily copy into its export folder.",
+        blurb = "Report a bug with your log, or have REX drop a daily copy into its export folder.",
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             NoopButton(
                 text = uiString(R.string.l10n_test_centre_screen_report_a_bug_with_my_log_5101ee49),
-                leadingIcon = Icons.Filled.BugReport,
+                leadingIcon = RexIcons.TestPipe,
                 kind = NoopButtonKind.Primary,
                 fullWidth = true,
                 onClick = onReport,
@@ -1092,7 +1087,7 @@ private fun ExportCard(vm: AppViewModel, onReport: () -> Unit) {
             // while it was on can outlive that toggle flip.
             NoopButton(
                 text = uiString(R.string.l10n_test_centre_screen_clear_scheduled_exports_54123329),
-                leadingIcon = Icons.Filled.DeleteOutline,
+                leadingIcon = Icons.Outlined.DeleteOutline,
                 kind = NoopButtonKind.Secondary,
                 fullWidth = true,
                 onClick = { showClearConfirm = true },
@@ -1153,14 +1148,14 @@ private fun ExperimentalAlgorithmsCard(vm: AppViewModel) {
     // Charge ring / analyzeDay path is never touched, and this feeds no downstream gate.
     val recentDays by vm.recentDays.collectAsStateWithLifecycle()
     SettingsSectionTC(
-        icon = Icons.Filled.Science,
+        icon = RexIcons.Flask,
         title = uiString(R.string.l10n_test_centre_screen_experimental_algorithms_e09581e2),
         blurb = "Research-grade alternatives / precision tweaks. Opt-in, off by default, non-clinical.",
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             ToggleRowTC(
                 title = uiString(R.string.l10n_test_centre_screen_hr_from_ppg_sub_lag_interpolation_a3ed1536),
-                description = "When NOOP reconstructs heart rate from the WHOOP 5/MG v26 optical waveform (the " +
+                description = "When REX reconstructs heart rate from the WHOOP 5/MG v26 optical waveform (the " +
                     "seconds the strap stored no HR), refine the autocorrelation peak with a parabolic sub-lag " +
                     "fit so the estimate is not quantized to roughly 16 bpm steps near a high HR. It only fills " +
                     "seconds the strap never reported; it never overrides a stored HR. 5/MG only, off by default.",

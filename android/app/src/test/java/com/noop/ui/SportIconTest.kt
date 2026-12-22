@@ -6,7 +6,7 @@ import org.junit.Test
 
 /** Pins the per-sport iconography (parity with the iOS SportIcon catalogue): sports that used to fall
  *  back to the generic dumbbell now resolve to their own Material glyph, and free-typed / auto-detected
- *  labels still resolve via the fuzzy matcher. Compares ImageVector.name (stable "Filled.X"). */
+ *  labels still resolve via the fuzzy matcher. Compares ImageVector.name (stable "Outlined.X"). */
 class SportIconTest {
 
     /** #2260. Horseback Polo used to take the swimming-pool glyph, because the fuzzy matcher tested
@@ -26,28 +26,28 @@ class SportIconTest {
 
     @Test fun formerlyGenericSports_nowHaveDistinctGlyphs() {
         val cases = mapOf(
-            "Rugby" to "Filled.SportsRugby",
-            "Ice Hockey" to "Filled.SportsHockey",
-            "Field hockey" to "Filled.SportsHockey",
-            "Lacrosse" to "Filled.SportsHockey",
-            "Handball" to "Filled.SportsHandball",
-            "Cricket" to "Filled.SportsCricket",
-            "Surfing" to "Filled.Surfing",
-            "Kayaking" to "Filled.Kayaking",
-            "Sailing" to "Filled.Sailing",
-            "Scuba diving" to "Filled.ScubaDiving",
-            "Ice skating" to "Filled.IceSkating",
-            "Inline skating" to "Filled.Skateboarding",
-            "Snowshoeing" to "Filled.Snowshoeing",
-            "Hiking" to "Filled.Hiking",
-            "American football" to "Filled.SportsFootball",
+            "Rugby" to "Outlined.SportsRugby",
+            "Ice Hockey" to "Outlined.SportsHockey",
+            "Field hockey" to "Outlined.SportsHockey",
+            "Lacrosse" to "Outlined.SportsHockey",
+            "Handball" to "Outlined.SportsHandball",
+            "Cricket" to "Outlined.SportsCricket",
+            "Surfing" to "Outlined.Surfing",
+            "Kayaking" to "Outlined.Kayaking",
+            "Sailing" to "Outlined.Sailing",
+            "Scuba diving" to "Outlined.ScubaDiving",
+            "Ice skating" to "Outlined.IceSkating",
+            "Inline skating" to "Outlined.Skateboarding",
+            "Snowshoeing" to "Outlined.Snowshoeing",
+            "Hiking" to "Outlined.Hiking",
+            "American football" to "Outlined.SportsFootball",
         )
         cases.forEach { (sport, icon) -> assertEquals(sport, icon, sportIcon(sport).name) }
     }
 
     @Test fun freeTypedLabels_resolveViaFuzzy() {
-        assertEquals("Filled.SportsRugby", sportIcon("touch rugby").name)
-        assertEquals("Filled.SportsHockey", sportIcon("field hockey scrimmage").name)
-        assertEquals("Filled.Surfing", sportIcon("dawn surf session").name)
+        assertEquals("Outlined.SportsRugby", sportIcon("touch rugby").name)
+        assertEquals("Outlined.SportsHockey", sportIcon("field hockey scrimmage").name)
+        assertEquals("Outlined.Surfing", sportIcon("dawn surf session").name)
     }
 }

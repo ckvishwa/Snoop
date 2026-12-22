@@ -35,22 +35,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoGraph
-import androidx.compose.material.icons.filled.Bluetooth
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.MonitorHeart
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Sensors
-import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.outlined.AutoGraph
+import androidx.compose.material.icons.outlined.Bluetooth
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Sensors
+import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -248,7 +243,7 @@ private fun OnboardingTopBar(page: Int, total: Int, progress: Float) {
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Overline("NOOP", color = Palette.accent)
+            Overline("REX", color = Palette.accent)
             Spacer(Modifier.weight(1f))
             Text(uiString(R.string.l10n_onboarding_screen_page_total_50b38f9a, page, total), style = NoopType.captionNumber, color = Palette.textTertiary)
         }
@@ -284,7 +279,7 @@ private fun OnboardingFooter(
         horizontalArrangement = Arrangement.spacedBy(Metrics.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OutlinedButton(
+        RexOutlinedButton(
             onClick = onBack,
             enabled = canGoBack,
             colors = ButtonDefaults.outlinedButtonColors(
@@ -295,11 +290,11 @@ private fun OnboardingFooter(
         ) {
             Text(uiString(R.string.l10n_onboarding_screen_back_b52b36b7), style = NoopType.subhead)
         }
-        Button(
+        RexButton(
             onClick = onNext,
             colors = ButtonDefaults.buttonColors(
                 containerColor = Palette.accent,
-                contentColor = Palette.surfaceBase,
+                contentColor = Palette.onAccent,
             ),
             modifier = Modifier.weight(1.4f),
         ) {
@@ -360,18 +355,9 @@ private fun WelcomeStep() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            // The NOOP mark centred on a flat brushed-titanium hero tile (the metallic titanium ramp, a
-            // reset token — no gold). Clean and flat: a hairline rim, no bloom.
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(150.dp)) {
-                Box(
-                    modifier = Modifier
-                        .size(150.dp)
-                        .clip(CircleShape)
-                        .background(Brush.linearGradient(*Palette.titaniumGradient.toTypedArray()))
-                        .border(1.dp, Palette.hairline, CircleShape),
-                )
-                BrandMark(size = 104.dp)
-            }
+            RexAmbientField(Modifier.fillMaxWidth().height(260.dp))
+            Spacer(Modifier.height(24.dp))
+            Text(uiString(R.string.app_name), style = NoopType.display(), color = Palette.textPrimary)
             Spacer(Modifier.height(18.dp))
             Text(
                 uiString(R.string.l10n_onboarding_screen_all_your_data_none_of_the_6fc6f26d),
@@ -398,19 +384,19 @@ private fun WhatItDoesStep() {
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             FeatureRow(
-                icon = Icons.Filled.AutoGraph,
+                icon = Icons.Outlined.AutoGraph,
                 tint = Palette.accent,
                 title = uiString(R.string.l10n_onboarding_screen_see_recovery_clearly_d8db34a9),
                 body = uiString(R.string.onboarding_recovery_body),
             )
             FeatureRow(
-                icon = Icons.Filled.MonitorHeart,
+                icon = RexIcons.Heartbeat,
                 tint = Palette.accent,
                 title = uiString(R.string.l10n_onboarding_screen_watch_your_heart_live_8c9c1267),
                 body = uiString(R.string.onboarding_live_hr_body),
             )
             FeatureRow(
-                icon = Icons.Filled.Lock,
+                icon = Icons.Outlined.Lock,
                 tint = Palette.statusPositive,
                 title = uiString(R.string.l10n_onboarding_screen_own_your_data_offline_997fe15e),
                 body = uiString(R.string.onboarding_local_data_body),
@@ -444,9 +430,9 @@ private fun BluetoothStep() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            IconBadge(icon = Icons.Filled.Bluetooth, tint = Palette.accent, size = 86)
+            IconBadge(icon = Icons.Outlined.Bluetooth, tint = Palette.accent, size = 86)
             InfoCard(
-                icon = Icons.Filled.Lock,
+                icon = Icons.Outlined.Lock,
                 tint = Palette.statusPositive,
                 title = uiString(R.string.l10n_onboarding_screen_nothing_leaves_your_phone_502d5d0c),
                 message = uiString(R.string.onboarding_bluetooth_local_body),
@@ -468,7 +454,7 @@ private fun WearStep() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            IconBadge(icon = Icons.Filled.Sensors, tint = Palette.accent, size = 86)
+            IconBadge(icon = Icons.Outlined.Sensors, tint = Palette.accent, size = 86)
             NoopCard(padding = 18.dp) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Checkline(uiString(R.string.onboarding_wear_snug))
@@ -520,7 +506,7 @@ private fun ConnectStep(viewModel: AppViewModel) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             IconBadge(
-                icon = if (live.bonded) Icons.Filled.CheckCircle else Icons.Filled.Bluetooth,
+                icon = if (live.bonded) Icons.Outlined.CheckCircle else Icons.Outlined.Bluetooth,
                 tint = if (live.bonded) Palette.statusPositive else Palette.accent,
                 size = 92,
             )
@@ -534,7 +520,7 @@ private fun ConnectStep(viewModel: AppViewModel) {
             }
             StatePill(label, tone = tone, pulsing = pulsing, showsDot = true)
 
-            live.statusNote?.let {
+            live.statusNote?.let(::brandText)?.let {
                 Text(
                     it,
                     style = NoopType.footnote,
@@ -567,19 +553,19 @@ private fun ConnectStep(viewModel: AppViewModel) {
                         }
 
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                            Button(
+                            RexButton(
                                 onClick = { requestConnect() },
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = Palette.accent,
-                                    contentColor = Palette.surfaceBase,
+                                    contentColor = Palette.onAccent,
                                 ),
                                 modifier = Modifier.weight(1f),
                             ) {
-                                Icon(Icons.Filled.Bluetooth, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Outlined.Bluetooth, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(uiString(R.string.onboarding_rescan), style = NoopType.body)
                             }
-                            OutlinedButton(
+                            RexOutlinedButton(
                                 onClick = { viewModel.disconnect() },
                                 enabled = live.connected || live.scanning,
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.statusCritical),
@@ -593,7 +579,7 @@ private fun ConnectStep(viewModel: AppViewModel) {
             }
 
             InfoCard(
-                icon = Icons.Filled.Lock,
+                icon = Icons.Outlined.Lock,
                 tint = Palette.statusPositive,
                 title = uiString(R.string.l10n_onboarding_screen_this_can_run_while_you_finish_cd7ef783),
                 message = uiString(R.string.onboarding_connect_background_body),
@@ -630,7 +616,7 @@ private fun BondedStep(viewModel: AppViewModel) {
             Box(contentAlignment = Alignment.Center) {
                 RecoveryRing(score = 100.0, diameter = 200.dp, lineWidth = 14.dp, showsLabel = false)
                 Icon(
-                    Icons.Filled.Check,
+                    Icons.Outlined.Check,
                     contentDescription = null,
                     tint = Palette.statusPositive,
                     modifier = Modifier.size(54.dp),
@@ -777,7 +763,7 @@ private fun ProfileStep() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(Icons.Filled.FavoriteBorder, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(17.dp))
+            Icon(RexIcons.Heart, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(17.dp))
             Text(
                 uiString(R.string.l10n_onboarding_screen_estimated_max_heart_rate_profile_hrmax_06356290, profile.hrMax),
                 style = NoopType.footnote,
@@ -877,9 +863,9 @@ private fun ImportStep(viewModel: AppViewModel) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            IconBadge(icon = Icons.Filled.Storage, tint = Palette.accent, size = 82)
+            IconBadge(icon = Icons.Outlined.Storage, tint = Palette.accent, size = 82)
             InfoCard(
-                icon = Icons.Filled.AutoGraph,
+                icon = Icons.Outlined.AutoGraph,
                 tint = Palette.accent,
                 title = uiString(R.string.l10n_onboarding_screen_history_fills_the_dashboard_immediately_9728dde5),
                 message = uiString(R.string.onboarding_import_history_body),
@@ -889,12 +875,12 @@ private fun ImportStep(viewModel: AppViewModel) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OnboardingActionButton(
                         label = uiString(R.string.l10n_onboarding_screen_import_whoop_export_zip_16f4176b),
-                        icon = Icons.Filled.FileUpload,
+                        icon = Icons.Outlined.FileUpload,
                         enabled = !busy,
                     ) { whoopImportLauncher.launch(arrayOf("*/*")) }
                     OnboardingActionButton(
                         label = uiString(R.string.l10n_onboarding_screen_import_from_health_connect_35d55e21),
-                        icon = Icons.Filled.MonitorHeart,
+                        icon = RexIcons.Heartbeat,
                         enabled = !busy && healthConnectAvailable,
                     ) { startHealthConnect() }
                     if (healthConnectAvailable) {
@@ -908,7 +894,7 @@ private fun ImportStep(viewModel: AppViewModel) {
                     }
                     OnboardingActionButton(
                         label = uiString(R.string.l10n_onboarding_screen_import_apple_health_export_077b5624),
-                        icon = Icons.Filled.FavoriteBorder,
+                        icon = RexIcons.Heart,
                         enabled = !busy,
                     ) { appleImportLauncher.launch(arrayOf("*/*")) }
                 }
@@ -945,9 +931,9 @@ private fun NotificationsStep() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            IconBadge(icon = Icons.Filled.Notifications, tint = Palette.accent, size = 86)
+            IconBadge(icon = RexIcons.Bell, tint = Palette.accent, size = 86)
             InfoCard(
-                icon = Icons.Filled.Bluetooth,
+                icon = Icons.Outlined.Bluetooth,
                 tint = Palette.statusPositive,
                 title = uiString(R.string.l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44),
                 message = uiString(R.string.onboarding_notifications_status_body),
@@ -1023,7 +1009,7 @@ private fun AppearanceStep() {
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(
-                            Icons.Filled.Palette,
+                            Icons.Outlined.Palette,
                             contentDescription = null,
                             tint = Palette.accent,
                             modifier = Modifier.size(17.dp),
@@ -1122,7 +1108,7 @@ private fun DoneStep() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            IconBadge(icon = Icons.Filled.CheckCircle, tint = Palette.statusPositive, size = 100)
+            IconBadge(icon = Icons.Outlined.CheckCircle, tint = Palette.statusPositive, size = 100)
             Spacer(Modifier.height(22.dp))
             Text(
                 uiString(R.string.l10n_onboarding_screen_your_thread_starts_here_acdccf92),
@@ -1201,13 +1187,13 @@ private fun OnboardingActionButton(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    Button(
+    RexButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.fillMaxWidth(),
         colors = ButtonDefaults.buttonColors(
             containerColor = Palette.accent,
-            contentColor = Palette.surfaceBase,
+            contentColor = Palette.onAccent,
             disabledContainerColor = Palette.surfaceInset,
             disabledContentColor = Palette.textTertiary,
         ),
@@ -1225,7 +1211,7 @@ private fun Checkline(text: String) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Icon(Icons.Filled.Check, contentDescription = null, tint = Palette.statusPositive, modifier = Modifier.size(17.dp))
+        Icon(Icons.Outlined.Check, contentDescription = null, tint = Palette.statusPositive, modifier = Modifier.size(17.dp))
         Text(text, style = NoopType.subhead, color = Palette.textSecondary, modifier = Modifier.weight(1f))
     }
 }

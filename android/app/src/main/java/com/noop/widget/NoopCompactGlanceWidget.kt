@@ -4,7 +4,6 @@ import com.noop.ui.uiString
 import androidx.compose.ui.res.stringResource
 import android.content.Context
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
@@ -63,22 +62,22 @@ class NoopCompactGlanceWidget : GlanceAppWidget() {
 }
 
 private fun compactWidgetSurface(dark: Boolean) =
-    ColorProvider(if (dark) Color(0xFF0A1322) else Color(0xFFF4F1EA))
+    ColorProvider(widgetTokens(dark).surfaceRaised)
 private fun compactWidgetTextPrimary(dark: Boolean) =
-    ColorProvider(if (dark) Color(0xFFF4F6F8) else Color(0xFF1A2230))
+    ColorProvider(widgetTokens(dark).textPrimary)
 private fun compactWidgetTextSecondary(dark: Boolean) =
-    ColorProvider(if (dark) Color(0xFF8A94A4) else Color(0xFF7C8696))
+    ColorProvider(widgetTokens(dark).textSecondary)
 
 private fun compactBandColor(recovery: Int, dark: Boolean): ColorProvider = ColorProvider(
     when {
-        recovery >= 67 -> if (dark) Color(0xFFE8B84B) else Color(0xFFB07D17)
-        recovery >= 34 -> if (dark) Color(0xFFD98A3D) else Color(0xFFC2792E)
-        else -> if (dark) Color(0xFFE0662F) else Color(0xFFC84E1E)
+        recovery >= 67 -> widgetTokens(dark).recovery100
+        recovery >= 34 -> widgetTokens(dark).recovery055
+        else -> widgetTokens(dark).recovery000
     },
 )
 
 private fun compactEffortColor(dark: Boolean): ColorProvider =
-    ColorProvider(if (dark) Color(0xFF4FB6A8) else Color(0xFF2E7D74))
+    ColorProvider(widgetTokens(dark).effortColor)
 
 @Composable
 private fun CompactWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
@@ -163,7 +162,7 @@ private fun CompactWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                         ClockFormat.hourMinutePattern(ClockPrefs.uses24Hour(androidx.glance.LocalContext.current)),
                         java.util.Locale.getDefault(),
                     ).format(Date(snap.updatedAtMs))
-                else -> "Open NOOP to connect"
+                else -> androidx.glance.LocalContext.current.getString(R.string.widget_open_to_connect)
             },
             style = TextStyle(color = textSecondary, fontSize = 11.sp),
         )

@@ -83,7 +83,7 @@ private fun StageBreakdownRow(stage: String, minutes: Double, total: Double, col
                 .background(color),
         )
         Text(
-            stage.uppercase(Locale.getDefault()),
+            stage,
             style = NoopType.overline,
             color = Palette.textPrimary,
             maxLines = 1,
@@ -92,7 +92,7 @@ private fun StageBreakdownRow(stage: String, minutes: Double, total: Double, col
         Text(
             uiString(R.string.l10n_sleep_screen_percent_2281d326, percent),
             style = NoopType.captionNumber,
-            color = color,
+            color = Palette.textSecondary,
             maxLines = 1,
             modifier = Modifier.width(38.dp),
         )
@@ -141,12 +141,10 @@ internal fun HypnogramWithAxis(
             if (w <= 0f || h <= 0f) return@Canvas
 
             // Inset well so the strip reads as a recessed track (matches the shared Hypnogram).
-            drawLine(
+            drawRoundRect(
                 color = Palette.surfaceInset,
-                start = Offset(0f, h / 2f),
-                end = Offset(w, h / 2f),
-                strokeWidth = h,
-                cap = StrokeCap.Round,
+                size = size,
+                cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
             )
 
             val weights = stages.map { it.second }.map { if (it.isFinite() && it > 0f) it else 0f }
@@ -385,7 +383,7 @@ internal fun FilledHypnogram(
                 ),
             ) {
                 Text(
-                    hit.stage.uppercase(),
+                    hit.stage,
                     style = NoopType.footnote,
                     color = Palette.textSecondary,
                     maxLines = 1,

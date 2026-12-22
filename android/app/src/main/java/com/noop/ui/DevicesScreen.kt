@@ -20,23 +20,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.DirectionsRun
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Circle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.RemoveCircleOutline
-import androidx.compose.material.icons.filled.StopCircle
-import androidx.compose.material.icons.filled.Watch
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.RemoveCircleOutline
+import androidx.compose.material.icons.outlined.StopCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -109,7 +100,7 @@ import kotlinx.coroutines.launch
 // frosted card so the strap name + the live battery tube stay crisp on it. Same tokens as the liquid Today
 // hero (heroFill = rgba(13,14,20,.80), radius 26, white@0.11 hairline). Those Today constants are private to
 // TodayScreen, so the identical values are declared here. Mirrors the iOS liquid heroCard.
-private val LIQUID_HERO_RADIUS: Dp = 26.dp
+private val LIQUID_HERO_RADIUS: Dp = Metrics.cardRadius
 
 @Composable
 fun DevicesScreen(
@@ -180,7 +171,7 @@ fun DevicesScreen(
     // Conditional rows use `if (cond) { item/items }` so a hidden section adds no row.
     LazyScreenScaffold(
         title = uiString(R.string.l10n_devices_screen_devices_df485c87),
-        subtitle = "Pair and manage the bands NOOP reads from.",
+        subtitle = "Pair and manage the bands REX reads from.",
         // LIQUID SKY BACKDROP (the pilot pattern — LiquidScreenSky.kt): the time-of-day liquid sky settles
         // into the flat canvas behind the top of the screen so the frosted device cards float over it. The
         // static sky (LiquidSkyStatic inside the helper) carries no per-frame cost on this scrolling list.
@@ -220,7 +211,7 @@ fun DevicesScreen(
             item {
             DataPendingNote(
                 title = uiString(R.string.l10n_devices_screen_getting_your_devices_ready_bd391949),
-                body = "NOOP is opening your on-device data. Your paired bands will appear here in a moment.",
+                body = "REX is opening your on-device data. Your paired bands will appear here in a moment.",
             )
             }
             return@LazyScreenScaffold
@@ -423,7 +414,7 @@ fun DevicesScreen(
     removeTarget?.let { device ->
         ConfirmDialog(
             title = uiString(R.string.l10n_devices_screen_remove_this_device_dd9dbda9),
-            message = "Remove ${displayName(device)}? NOOP will stop connecting to it. Its recorded data is " +
+            message = "Remove ${displayName(device)}? REX will stop connecting to it. Its recorded data is " +
                 "kept and you can re-add it any time.",
             confirmLabel = "Remove",
             destructive = true,
@@ -837,9 +828,9 @@ private fun DeviceCard(
 
             // What this device CAPTURES — honest, per-model (not the generic stored set, which would
             // mislabel e.g. a "Blood oxygen" chip when no SpO₂ % ever comes off the strap).
-            CapabilityInfoRow(Icons.Filled.FavoriteBorder, profile.captures)
+            CapabilityInfoRow(RexIcons.Heart, profile.captures)
             // What NOOP USES it for — the scores / screens this device drives.
-            CapabilityInfoRow(Icons.Filled.Bolt, profile.powers)
+            CapabilityInfoRow(RexIcons.Bolt, profile.powers)
             // Honest footnote: the "*" estimates + the SpO₂/steps caveats.
             if (profile.footnote.isNotEmpty()) {
                 Text(profile.footnote, style = NoopType.footnote, color = Palette.textTertiary)
@@ -1040,24 +1031,24 @@ private fun DeviceActionsMenu(
                 .size(32.dp)
                 .semantics { contentDescription = uiString(R.string.l10n_devices_screen_device_actions_for_displayname_device_160eb3de, displayName(device)) },
         ) {
-            Icon(Icons.Filled.MoreVert, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(20.dp))
+            Icon(Icons.Outlined.MoreVert, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(20.dp))
         }
         DropdownMenu(expanded = open, onDismissRequest = { onOpenChange(false) }) {
             if (device.status == DeviceStatus.archived.name) {
                 if (onReAdd != null) {
-                    MenuItem(uiString(R.string.l10n_devices_screen_make_active_75690bb8), Icons.Filled.Bolt) { onOpenChange(false); onReAdd() }
+                    MenuItem(uiString(R.string.l10n_devices_screen_make_active_75690bb8), RexIcons.Bolt) { onOpenChange(false); onReAdd() }
                 }
-                MenuItem(uiString(R.string.l10n_devices_screen_rename_d3f4cb89), Icons.Filled.Edit) { onOpenChange(false); onRename() }
+                MenuItem(uiString(R.string.l10n_devices_screen_rename_d3f4cb89), Icons.Outlined.Edit) { onOpenChange(false); onRename() }
                 if (onDeleteData != null) {
                     HorizontalDivider(color = Palette.hairline)
-                    MenuItem(uiString(R.string.l10n_devices_screen_delete_this_device_s_data_3cae7a2a), Icons.Filled.Delete, destructive = true) {
+                    MenuItem(uiString(R.string.l10n_devices_screen_delete_this_device_s_data_3cae7a2a), Icons.Outlined.Delete, destructive = true) {
                         onOpenChange(false); onDeleteData()
                     }
                 }
                 // Purge the registry entry itself — the only way to get a duplicate/stale strap out of the
                 // "Removed" list for good (#1193). Below "Delete data" as the stronger, final action.
                 if (onForget != null) {
-                    MenuItem(uiString(R.string.l10n_devices_screen_forget_device_d6eb6209), Icons.Filled.DeleteForever, destructive = true) {
+                    MenuItem(uiString(R.string.l10n_devices_screen_forget_device_d6eb6209), Icons.Outlined.DeleteForever, destructive = true) {
                         onOpenChange(false); onForget()
                     }
                 }
@@ -1067,53 +1058,53 @@ private fun DeviceActionsMenu(
                 // reconnect left stuck. Shown first as the obvious recovery action.
                 if (onConnect != null) {
                     if (isLiveConnected) {
-                        MenuItem(uiString(R.string.l10n_devices_screen_disconnect_ed28e068), Icons.Filled.Close) { onOpenChange(false); onDisconnect?.invoke() }
+                        MenuItem(uiString(R.string.l10n_devices_screen_disconnect_ed28e068), Icons.Outlined.Close) { onOpenChange(false); onDisconnect?.invoke() }
                     } else {
-                        MenuItem(uiString(R.string.l10n_devices_screen_reconnect_6988b16a), Icons.Filled.Refresh) { onOpenChange(false); onConnect() }
+                        MenuItem(uiString(R.string.l10n_devices_screen_reconnect_6988b16a), RexIcons.Refresh) { onOpenChange(false); onConnect() }
                     }
                     HorizontalDivider(color = Palette.hairline)
                 }
                 if (!isActive) {
-                    MenuItem(uiString(R.string.l10n_devices_screen_make_active_75690bb8), Icons.Filled.Bolt) { onOpenChange(false); onMakeActive() }
+                    MenuItem(uiString(R.string.l10n_devices_screen_make_active_75690bb8), RexIcons.Bolt) { onOpenChange(false); onMakeActive() }
                 }
-                MenuItem(uiString(R.string.l10n_devices_screen_rename_d3f4cb89), Icons.Filled.Edit) { onOpenChange(false); onRename() }
+                MenuItem(uiString(R.string.l10n_devices_screen_rename_d3f4cb89), Icons.Outlined.Edit) { onOpenChange(false); onRename() }
                 // Restart the strap — only for the live-connected WHOOP (the reboot travels over the active
                 // BLE link). Confirmation-gated by the parent. (#166)
                 if (isLiveConnected && SourceCoordinator.isWhoop(device) && onReboot != null) {
-                    MenuItem(uiString(R.string.l10n_devices_screen_restart_strap_c976cd6c), Icons.Filled.Refresh) { onOpenChange(false); onReboot() }
+                    MenuItem(uiString(R.string.l10n_devices_screen_restart_strap_c976cd6c), RexIcons.Refresh) { onOpenChange(false); onReboot() }
                 }
                 // 4.0 reboot probe (RE): only present when the parent passed a closure (Test Centre →
                 // Connection on + a live WHOOP 4.0). Finds the real reboot frame the 4.0 accepts (#235).
                 if (onRebootProbe != null) {
-                    MenuItem(uiString(R.string.l10n_devices_screen_reboot_probe_4_0_re_828b3916), Icons.Filled.BugReport) { onOpenChange(false); onRebootProbe() }
+                    MenuItem(uiString(R.string.l10n_devices_screen_reboot_probe_4_0_re_828b3916), RexIcons.TestPipe) { onOpenChange(false); onRebootProbe() }
                 }
                 // #592: read-only extended-battery opcode probe — settles the disputed GET_EXTENDED_
                 // BATTERY_INFO number (98 vs an APK decompile's 87) from a strap-log export.
                 if (onBatteryProbe != null) {
-                    MenuItem(uiString(R.string.l10n_devices_screen_battery_info_probe_592_re_1dbd4c0f), Icons.Filled.BugReport) { onOpenChange(false); onBatteryProbe() }
+                    MenuItem(uiString(R.string.l10n_devices_screen_battery_info_probe_592_re_1dbd4c0f), RexIcons.TestPipe) { onOpenChange(false); onBatteryProbe() }
                 }
                 // #690: read-only body-location opcode probe — decodes revision/location/confidence/status.
                 if (onBodyLocationProbe != null) {
-                    MenuItem(uiString(R.string.l10n_devices_screen_body_location_probe_690_re_7def8c39), Icons.Filled.BugReport) { onOpenChange(false); onBodyLocationProbe() }
+                    MenuItem(uiString(R.string.l10n_devices_screen_body_location_probe_690_re_7def8c39), RexIcons.TestPipe) { onOpenChange(false); onBodyLocationProbe() }
                 }
                 // Read-only battery-pack probe (cmd 151) — decodes the pack's charge/serial/address.
                 if (onPackInfoProbe != null) {
-                    MenuItem(uiString(R.string.l10n_devices_screen_battery_pack_probe_151_re_d722af00), Icons.Filled.BugReport) { onOpenChange(false); onPackInfoProbe() }
+                    MenuItem(uiString(R.string.l10n_devices_screen_battery_pack_probe_151_re_d722af00), RexIcons.TestPipe) { onOpenChange(false); onPackInfoProbe() }
                 }
                 // #761 feature-flag ENUMERATION probe (RE): read-only key-name listing, both families.
                 if (onAbortSync != null) {
-                    MenuItem(uiString(R.string.l10n_devices_screen_stop_sync_4a1f2b6e), Icons.Filled.StopCircle) { onOpenChange(false); onAbortSync() }
+                    MenuItem(uiString(R.string.l10n_devices_screen_stop_sync_4a1f2b6e), Icons.Outlined.StopCircle) { onOpenChange(false); onAbortSync() }
                 }
                 if (onFeatureFlagProbe != null) {
-                    MenuItem(uiString(R.string.l10n_devices_screen_feature_flag_probe_761_re_21241d68), Icons.Filled.BugReport) { onOpenChange(false); onFeatureFlagProbe() }
+                    MenuItem(uiString(R.string.l10n_devices_screen_feature_flag_probe_761_re_21241d68), RexIcons.TestPipe) { onOpenChange(false); onFeatureFlagProbe() }
                 }
                 // #103 device-config READ probe (RE): read-only VALUE reads, both families.
                 if (onDeviceConfigProbe != null) {
-                    MenuItem(uiString(R.string.l10n_devices_screen_device_config_read_probe_103_re_837f46de), Icons.Filled.BugReport) { onOpenChange(false); onDeviceConfigProbe() }
+                    MenuItem(uiString(R.string.l10n_devices_screen_device_config_read_probe_103_re_837f46de), RexIcons.TestPipe) { onOpenChange(false); onDeviceConfigProbe() }
                 }
                 if (onRemove != null) {
                     HorizontalDivider(color = Palette.hairline)
-                    MenuItem(uiString(R.string.l10n_devices_screen_remove_e963907d), Icons.Filled.RemoveCircleOutline, destructive = true) {
+                    MenuItem(uiString(R.string.l10n_devices_screen_remove_e963907d), Icons.Outlined.RemoveCircleOutline, destructive = true) {
                         onOpenChange(false); onRemove()
                     }
                 }
@@ -1144,7 +1135,7 @@ private fun AddDeviceButton(onClick: () -> Unit) {
     // fullWidth: true)`) — no hand-rolled gold-text fill, no glow.
     NoopButton(
         text = uiString(R.string.l10n_devices_screen_add_a_device_f90866b8),
-        leadingIcon = Icons.Filled.Add,
+        leadingIcon = RexIcons.Add,
         kind = NoopButtonKind.Primary,
         fullWidth = true,
         modifier = Modifier
@@ -1162,7 +1153,7 @@ private fun WhoopFirstFooter() {
         verticalAlignment = Alignment.Top,
     ) {
         Icon(
-            Icons.Filled.FavoriteBorder,
+            RexIcons.Heart,
             contentDescription = null,
             tint = Palette.textTertiary,
             modifier = Modifier.size(16.dp),
@@ -1734,11 +1725,11 @@ internal fun displayName(device: PairedDeviceRow): String {
 /** SF-Symbol-equivalent icon: WHOOP keeps the band glyph; an FTMS machine reads as gym equipment;
  *  generic straps read as a heart-rate strap. */
 private fun deviceIcon(device: PairedDeviceRow): ImageVector = when {
-    device.sourceKind == SourceKind.ftms.name -> Icons.AutoMirrored.Filled.DirectionsRun
-    device.sourceKind == SourceKind.huami.name -> Icons.Filled.GraphicEq
+    device.sourceKind == SourceKind.ftms.name -> RexIcons.Run
+    device.sourceKind == SourceKind.huami.name -> RexIcons.WaveSawTool
     device.sourceKind == SourceKind.oura.name -> Icons.Filled.Circle
-    SourceCoordinator.isWhoop(device) -> Icons.Filled.Watch
-    else -> Icons.Filled.FavoriteBorder
+    SourceCoordinator.isWhoop(device) -> RexIcons.DeviceWatch
+    else -> RexIcons.Heart
 }
 
 /**
@@ -1774,7 +1765,7 @@ private fun deviceProfile(device: PairedDeviceRow): DeviceCapabilityProfile {
             captures = "Heart rate (live, best-effort)",
             powers = "Powers the live console + Effort. No Charge, Rest or Sleep",
             footnote = "Experimental: live heart rate where the band exposes it. Some bands need a pairing " +
-                "we can't do yet. NOOP will say so honestly and never show a made-up number. No sleep, " +
+                "we can't do yet. REX will say so honestly and never show a made-up number. No sleep, " +
                 "recovery, skin temp, SpO₂ or steps.",
         )
     }
@@ -1870,7 +1861,7 @@ private fun OuraLocalStateNote() {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Icon(Icons.Filled.Info, contentDescription = null, tint = Palette.statusWarning, modifier = Modifier.size(14.dp))
+        Icon(RexIcons.InfoCircle, contentDescription = null, tint = Palette.statusWarning, modifier = Modifier.size(14.dp))
         Text(
             uiString(R.string.l10n_devices_screen_paired_locally_noop_owns_this_ring_30c16190),
             style = NoopType.caption,

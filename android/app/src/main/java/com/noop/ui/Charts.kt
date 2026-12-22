@@ -22,7 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -1149,24 +1151,13 @@ fun SegmentBar(
 }
 
 private fun DrawScope.drawRoundedTrack(color: Color) {
-    drawLine(
-        color = color,
-        start = Offset(0f, size.height / 2f),
-        end = Offset(size.width, size.height / 2f),
-        strokeWidth = size.height,
-        cap = StrokeCap.Round,
-    )
+    val r = (size.height / 2f).coerceAtMost(4.dp.toPx())
+    drawRoundRect(color = color, size = size, cornerRadius = CornerRadius(r, r))
 }
 
 private fun DrawScope.drawSegment(color: Color, left: Float, width: Float, height: Float) {
-    val cap = (height / 2f).coerceAtMost(width / 2f)
-    drawLine(
-        color = color,
-        start = Offset(left + cap, height / 2f),
-        end = Offset((left + width - cap).coerceAtLeast(left + cap), height / 2f),
-        strokeWidth = height,
-        cap = StrokeCap.Round,
-    )
+    val r = 2.dp.toPx().coerceAtMost(width / 2f)
+    drawRoundRect(color = color, topLeft = Offset(left, 0f), size = Size(width, height), cornerRadius = CornerRadius(r, r))
 }
 
 /** Map a stage name to its design-system sleep tone (case-insensitive). */

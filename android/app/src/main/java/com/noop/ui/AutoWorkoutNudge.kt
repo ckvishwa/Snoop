@@ -11,13 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.DirectionsRun
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -169,7 +166,7 @@ fun AutoWorkoutNudgeCard(
             Box(modifier = Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        Icons.AutoMirrored.Filled.DirectionsRun,
+                        RexIcons.Run,
                         contentDescription = null,
                         tint = Palette.accent,
                         modifier = Modifier.size(18.dp),
@@ -190,7 +187,7 @@ fun AutoWorkoutNudgeCard(
                         .semantics { contentDescription = uiString(R.string.l10n_auto_workout_nudge_dismiss_this_workout_suggestion_52ace8f3) },
                 ) {
                     Icon(
-                        Icons.Filled.Close,
+                        Icons.Outlined.Close,
                         contentDescription = null,
                         tint = Palette.textTertiary,
                         modifier = Modifier.size(14.dp),
@@ -207,7 +204,7 @@ fun AutoWorkoutNudgeCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Button(
+                RexButton(
                     onClick = {
                         // Build the manual-style "Workout" row over the detected window (avg HR filled),
                         // saved via the SAME manual path the Workouts screen uses. buildManualRow is pure.
@@ -234,11 +231,11 @@ fun AutoWorkoutNudgeCard(
                         candidate = null
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Palette.accent, contentColor = Palette.surfaceBase,
+                        containerColor = Palette.accent, contentColor = Palette.onAccent,
                     ),
                 ) { Text(uiString(R.string.l10n_auto_workout_nudge_save_it_01d23661)) }
 
-                OutlinedButton(
+                RexOutlinedButton(
                     onClick = {
                         AutoWorkoutPrefs.dismiss(context, w)
                         handledThisSession = true

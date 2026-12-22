@@ -15,7 +15,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -85,7 +84,7 @@ fun ConnectionHelp(viewModel: AppViewModel, modifier: Modifier = Modifier) {
                 done = !whoopInstalled,
                 title = uiString(R.string.l10n_connection_help_close_the_official_whoop_app_768d7d17),
                 body = "Your strap only pairs with ONE app at a time. If the WHOOP app is connected, " +
-                    "NOOP can't reach the strap. Force stop it (swiping it out of recents isn't enough).",
+                    "REX can't reach the strap. Force stop it (swiping it out of recents isn't enough).",
                 actionLabel = if (whoopInstalled) "Open WHOOP app, then Force stop" else "WHOOP app isn't installed",
                 enabled = whoopInstalled,
                 onAction = { openAppInfo(context, WHOOP_PACKAGE) },
@@ -104,7 +103,7 @@ fun ConnectionHelp(viewModel: AppViewModel, modifier: Modifier = Modifier) {
                 done = permGranted,
                 title = uiString(R.string.l10n_connection_help_allow_nearby_devices_f7c74880),
                 body = if (permGranted) "Permission granted."
-                else "On Android 12+, \"Nearby devices\" is the Bluetooth permission. NOOP needs it to find your strap.",
+                else "On Android 12+, \"Nearby devices\" is the Bluetooth permission. REX needs it to find your strap.",
                 actionLabel = if (!permGranted) "Grant permission" else null,
                 enabled = !permGranted,
                 onAction = { permLauncher.launch(perms) },
@@ -119,7 +118,7 @@ fun ConnectionHelp(viewModel: AppViewModel, modifier: Modifier = Modifier) {
                 onAction = {},
             )
 
-            OutlinedButton(
+            RexOutlinedButton(
                 onClick = { if (permGranted) viewModel.connect() else permLauncher.launch(perms) },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(uiString(R.string.l10n_connection_help_try_connecting_now_41769900), style = NoopType.body) }
@@ -144,7 +143,7 @@ private fun HelpStep(
         )
         Text(body, style = NoopType.footnote, color = Palette.textSecondary)
         if (actionLabel != null) {
-            OutlinedButton(onClick = onAction, enabled = enabled) {
+            RexOutlinedButton(onClick = onAction, enabled = enabled) {
                 Text(actionLabel, style = NoopType.footnote)
             }
         }

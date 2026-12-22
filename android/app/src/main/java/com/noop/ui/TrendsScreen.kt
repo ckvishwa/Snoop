@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.IosShare
+import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -27,8 +27,6 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalView
 import kotlinx.coroutines.launch
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,7 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -90,7 +87,7 @@ import kotlin.math.roundToInt
 // (rgba(13,14,20,.80)) rather than the classic frosted surface — the card does the contrast work so the
 // crisp line chart + the count-up vessel accent read clean over the sky. Radius 26 + a white@0.11 hairline
 // give it the frosted-glass edge. Mirrors the liquid Today heroCard (LiquidTodayView / TodayScreen).
-private val LIQUID_HERO_RADIUS: Dp = 26.dp
+private val LIQUID_HERO_RADIUS: Dp = Metrics.cardRadius
 
 @Composable
 fun TrendsScreen(vm: AppViewModel) {
@@ -400,7 +397,7 @@ private fun WeeklyDigestNav(
             }
             NoopButton(
                 text = "Share recap",
-                leadingIcon = Icons.Filled.IosShare,
+                leadingIcon = Icons.Outlined.IosShare,
                 kind = NoopButtonKind.Secondary,
                 onClick = {
                     val bounds = cardBounds
@@ -414,7 +411,7 @@ private fun WeeklyDigestNav(
 
 /**
  * Prev/next week stepper. Back is clamped at the earliest week we hold; forward at this week (no future
- * weeks). Flat accent chevrons, mirroring the iOS FullDayChart day stepper (#597).
+ * weeks).
  */
 @Composable
 private fun WeekNavBar(weekOffset: Int, minWeekOffset: Int, onStep: (Int) -> Unit) {
@@ -425,48 +422,17 @@ private fun WeekNavBar(weekOffset: Int, minWeekOffset: Int, onStep: (Int) -> Uni
         weekOffset == -1 -> stringResource(R.string.trends_last_week)
         else -> pluralStringResource(R.plurals.trends_weeks_ago, -weekOffset, -weekOffset)
     }
-    // liquidPress on the two week-step chevrons (the screen's tappable controls): each settles inward on
-    // press, wired to the SAME interactionSource the IconButton uses for its own ripple, matching the pilot.
-    val prevInteraction = remember { MutableInteractionSource() }
-    val nextInteraction = remember { MutableInteractionSource() }
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Metrics.space4),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(
-            onClick = { onStep(-1) },
-            enabled = !atOldest,
-            interactionSource = prevInteraction,
-            modifier = Modifier.liquidPress(prevInteraction),
-        ) {
-            Icon(
-                Icons.Filled.ChevronLeft,
-                contentDescription = stringResource(R.string.trends_previous_week),
-                tint = if (atOldest) Palette.textTertiary else Palette.accent,
-            )
-        }
-        Spacer(Modifier.weight(1f))
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(label, style = NoopType.headline, color = Palette.textPrimary)
-            Overline(stringResource(R.string.trends_week_in_review), color = Palette.textSecondary)
-        }
-        Spacer(Modifier.weight(1f))
-        IconButton(
-            onClick = { onStep(1) },
-            enabled = !atNewest,
-            interactionSource = nextInteraction,
-            modifier = Modifier.liquidPress(nextInteraction),
-        ) {
-            Icon(
-                Icons.Filled.ChevronRight,
-                contentDescription = stringResource(R.string.trends_next_week),
-                tint = if (atNewest) Palette.textTertiary else Palette.accent,
-            )
-        }
-    }
+    RexDateBar(
+        label = label,
+        previousLabel = stringResource(R.string.trends_previous_week),
+        nextLabel = stringResource(R.string.trends_next_week),
+        pickLabel = label,
+        canGoNewer = !atNewest,
+        canGoOlder = !atOldest,
+        onPrevious = { onStep(-1) },
+        onNext = { onStep(1) },
+        onPick = null,
+    )
 }
 
 // MARK: - Week in review , the Charge / Effort / Rest trio in pip language
@@ -536,14 +502,14 @@ private fun PipScoreRow(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
         Text(
-            text = label.uppercase(),
+            text = label,
             style = NoopType.overline,
             color = Palette.textSecondary,
         )
         CountUpText(
             value = value,
             format = format,
-            style = NoopType.number(30f, weight = FontWeight.Bold),
+            style = NoopType.number(30f),
             color = Palette.textPrimary,
         )
         PipBar(value = value.toFloat(), range = range, tint = tint)
@@ -790,9 +756,8 @@ private fun HeadlineVessel(value: Double, tint: Color) {
         CountUpText(
             value = value,
             format = { "${it.roundToInt()}" },
-            style = NoopType.number(17f, weight = FontWeight.Bold)
-                .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
-            color = Color.White,
+            style = NoopType.number(17f),
+            color = Palette.textPrimary,
             modifier = Modifier.clearAndSetSemantics {},
         )
     }

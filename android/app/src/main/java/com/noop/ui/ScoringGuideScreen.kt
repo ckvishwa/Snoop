@@ -21,11 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bedtime
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Whatshot
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -87,9 +83,9 @@ enum class ScoreSection {
     /** The header glyph (heart/spark · flame · moon). */
     val icon: ImageVector
         get() = when (this) {
-            CHARGE -> Icons.Filled.Favorite
-            EFFORT -> Icons.Filled.Whatshot
-            REST -> Icons.Filled.Bedtime
+            CHARGE -> RexIcons.Heart
+            EFFORT -> RexIcons.Flame
+            REST -> RexIcons.Moon
         }
 
     @get:StringRes
@@ -247,7 +243,7 @@ private fun Header(onClose: () -> Unit) {
         }
         IconButton(onClick = onClose, modifier = Modifier.size(36.dp)) {
             Icon(
-                Icons.Filled.Close,
+                Icons.Outlined.Close,
                 contentDescription = uiString(R.string.l10n_scoring_guide_screen_close_bbfa773e),
                 tint = Palette.textTertiary,
                 modifier = Modifier.size(22.dp),
@@ -343,7 +339,7 @@ private fun ScoreCard(
                             modifier = Modifier.size(16.dp),
                         )
                         Text(
-                            stringResource(section.labelRes).uppercase(),
+                            stringResource(section.labelRes),
                             style = NoopType.overline,
                             color = section.accent,
                         )
@@ -393,7 +389,7 @@ private fun SampleRing(section: ScoreSection) {
             lineWidth = 8.dp,
         )
         Text(
-            stringResource(section.labelRes).uppercase(),
+            stringResource(section.labelRes),
             style = NoopType.overline,
             color = Palette.textTertiary,
         )
@@ -447,11 +443,11 @@ private fun Footer(onClose: () -> Unit) {
             .padding(16.dp),
         horizontalArrangement = Arrangement.End,
     ) {
-        Button(
+        RexButton(
             onClick = onClose,
             colors = ButtonDefaults.buttonColors(
                 containerColor = Palette.accent,
-                contentColor = Palette.surfaceBase,
+                contentColor = Palette.onAccent,
             ),
         ) {
             Text(uiString(R.string.l10n_scoring_guide_screen_got_it_5b8027fa), style = NoopType.captionNumber)

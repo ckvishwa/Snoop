@@ -23,17 +23,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bluetooth
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.MonitorHeart
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.filled.SettingsInputAntenna
-import androidx.compose.material.icons.filled.Watch
+import androidx.compose.material.icons.outlined.Bluetooth
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.SettingsInputAntenna
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
@@ -426,7 +422,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
         item {
         SourceCard(
             title = uiString(R.string.l10n_data_sources_screen_whoop_history_db101974),
-            icon = Icons.Filled.MonitorHeart,
+            icon = RexIcons.Heartbeat,
             subtitle = "Recovery, strain, sleep and workouts, stored locally. Import a full " +
                 "WHOOP data export (.zip) from app.whoop.com → Data Management and it " +
                 "backfills your whole history in about a minute. Working now on Android.",
@@ -442,7 +438,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
             )
             BackupButton(
                 label = uiString(R.string.l10n_data_sources_screen_import_whoop_export_zip_16f4176b),
-                icon = Icons.Filled.FileUpload,
+                icon = Icons.Outlined.FileUpload,
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth(),
             ) { whoopImportLauncher.launch(arrayOf("*/*")) }
@@ -453,7 +449,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
         item {
         SourceCard(
             title = uiString(R.string.l10n_data_sources_screen_apple_health_b19b87da),
-            icon = Icons.Filled.FavoriteBorder,
+            icon = RexIcons.Heart,
             tint = Palette.metricCyan,
             subtitle = "Import HR, HRV, sleep, SpO₂ and steps from an Apple Health export. On " +
                 "an iPhone: Health app → tap your photo → Export All Health Data, then " +
@@ -471,7 +467,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
             )
             BackupButton(
                 label = uiString(R.string.l10n_data_sources_screen_import_apple_health_export_533fca27),
-                icon = Icons.Filled.FileUpload,
+                icon = Icons.Outlined.FileUpload,
                 enabled = !busy,
                 tint = Palette.metricCyan,
                 modifier = Modifier.fillMaxWidth(),
@@ -482,7 +478,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
             if (hasApple) {
                 BackupButton(
                     label = uiString(R.string.l10n_data_sources_screen_remove_imported_data_813e4695),
-                    icon = Icons.Filled.DeleteOutline,
+                    icon = Icons.Outlined.DeleteOutline,
                     enabled = !busy,
                     tint = Palette.statusCritical,
                     modifier = Modifier.fillMaxWidth(),
@@ -495,7 +491,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
         item {
         SourceCard(
             title = uiString(R.string.l10n_data_sources_screen_health_connect_be6bca3e),
-            icon = Icons.Filled.MonitorHeart,
+            icon = RexIcons.Heartbeat,
             subtitle = "Pull steps, heart rate, HRV, sleep, SpO₂, weight and workouts straight from " +
                 "Android's Health Connect. No file needed. On-device; it never overwrites richer " +
                 "WHOOP data, and writes nothing unless you opt in to sharing back below.",
@@ -518,7 +514,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
                 )
                 BackupButton(
                     label = uiString(R.string.l10n_data_sources_screen_import_from_health_connect_35d55e21),
-                    icon = Icons.Filled.FileUpload,
+                    icon = Icons.Outlined.FileUpload,
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth(),
                 ) { startHealthConnect() }
@@ -651,7 +647,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
         item {
         SourceCard(
             title = uiString(R.string.l10n_data_sources_screen_nutrition_csv_1c1315d9),
-            icon = Icons.Filled.Restaurant,
+            icon = Icons.Outlined.Restaurant,
             tint = Palette.metricAmber,
             subtitle = "Import daily calories, protein, carbs, fat and body weight from a " +
                 "nutrition CSV: a MyFitnessPal or Cronometer export, or any spreadsheet " +
@@ -669,7 +665,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
             )
             BackupButton(
                 label = uiString(R.string.l10n_data_sources_screen_import_nutrition_csv_2c748273),
-                icon = Icons.Filled.FileUpload,
+                icon = Icons.Outlined.FileUpload,
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth(),
             ) { nutritionImportLauncher.launch(arrayOf("*/*")) }
@@ -680,7 +676,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
         item {
         SourceCard(
             title = uiString(R.string.l10n_data_sources_screen_xiaomi_mi_band_edeab3bc),
-            icon = Icons.Filled.Watch,
+            icon = RexIcons.DeviceWatch,
             tint = Palette.metricPurple,
             subtitle = "Import a Mi Band / Smart Band 8, 9 or 10's full history (steps, heart rate, " +
                 "resting HR, sleep stages, SpO₂, stress and sleep score) straight from the Mi Fitness " +
@@ -699,7 +695,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
             )
             BackupButton(
                 label = uiString(R.string.l10n_data_sources_screen_import_mi_band_export_e587801c),
-                icon = Icons.Filled.FileUpload,
+                icon = Icons.Outlined.FileUpload,
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth(),
             ) { xiaomiImportLauncher.launch(arrayOf("*/*")) }
@@ -710,7 +706,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
         item {
         SourceCard(
             title = uiString(R.string.l10n_data_sources_screen_lifting_log_hevy_liftosaur_11df48df),
-            icon = Icons.Filled.FitnessCenter,
+            icon = Icons.Outlined.FitnessCenter,
             tint = DomainTheme.Effort.color,
             subtitle = "Import your strength-training history from a Hevy CSV export or a Liftosaur " +
                 "JSON export. Each workout becomes a Strength session with a training-volume " +
@@ -729,7 +725,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
             )
             BackupButton(
                 label = uiString(R.string.l10n_data_sources_screen_import_lifting_log_8fac7b68),
-                icon = Icons.Filled.FileUpload,
+                icon = Icons.Outlined.FileUpload,
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth(),
             ) { liftingImportLauncher.launch(arrayOf("*/*")) }
@@ -740,7 +736,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
         item {
         SourceCard(
             title = uiString(R.string.l10n_data_sources_screen_workout_file_gpx_tcx_fit_5469c068),
-            icon = Icons.Filled.Map,
+            icon = Icons.Outlined.Map,
             tint = Palette.metricAmber,
             subtitle = "Import a single exported workout file from any brand (Garmin, Coros, Suunto, " +
                 "Wahoo, Polar, Strava, Apple) straight off your phone. GPS route, distance, heart rate " +
@@ -758,7 +754,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
             )
             BackupButton(
                 label = uiString(R.string.l10n_data_sources_screen_import_workout_file_a3a28e06),
-                icon = Icons.Filled.FileUpload,
+                icon = Icons.Outlined.FileUpload,
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth(),
             ) { activityFileImportLauncher.launch(arrayOf("*/*")) }
@@ -769,7 +765,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
         item {
         SourceCard(
             title = uiString(R.string.l10n_data_sources_screen_oura_fitbit_garmin_export_7b21682f),
-            icon = Icons.Filled.Watch,
+            icon = RexIcons.DeviceWatch,
             tint = Palette.metricPurple,
             subtitle = "Import your own data export from Oura, Fitbit or Garmin: sleep, resting heart " +
                 "rate, HRV, steps and more, where the export has them. Download it from the brand's app " +
@@ -789,7 +785,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
             )
             BackupButton(
                 label = uiString(R.string.l10n_data_sources_screen_import_wearable_export_0545c430),
-                icon = Icons.Filled.FileUpload,
+                icon = Icons.Outlined.FileUpload,
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth(),
             ) { wearableImportLauncher.launch(arrayOf("*/*")) }
@@ -800,7 +796,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
         item {
         SourceCard(
             title = uiString(R.string.l10n_data_sources_screen_broadcast_hr_from_this_phone_10e5605c),
-            icon = Icons.Filled.MonitorHeart,
+            icon = RexIcons.Heartbeat,
             tint = DomainTheme.Effort.color,
             subtitle = "Re-share your live strap heart rate over Bluetooth as a standard heart-rate " +
                 "sensor, so a gym treadmill, bike, Zwift, Peloton or any fitness app nearby can read " +
@@ -874,7 +870,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Icon(
-                        Icons.Filled.SettingsInputAntenna,
+                        Icons.Outlined.SettingsInputAntenna,
                         contentDescription = null,
                         tint = Palette.statusWarning,
                         modifier = Modifier.size(16.dp),
@@ -893,7 +889,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
         item {
         SourceCard(
             title = uiString(R.string.l10n_data_sources_screen_whoop_strap_live_ble_217f7df6),
-            icon = Icons.Filled.Bluetooth,
+            icon = Icons.Outlined.Bluetooth,
             subtitle = uiString(R.string.data_sources_whoop_live_subtitle),
         ) {
             val (label, tone) = when {

@@ -20,8 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Air
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +38,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -363,7 +360,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.StressContent(
 // translucent near-black (mock rgba(13,14,20,.80)) so it floats over the day-of-sky; the vessel + white
 // count-up number read crisp on it. Radius 26 + a white@0.11 hairline give the frosted-glass edge. Same
 // numbers as the Today pilot's hero card.
-private val LIQUID_HERO_RADIUS = 26.dp
+private val LIQUID_HERO_RADIUS = Metrics.cardRadius
 
 // MARK: - 1 · Hero — the liquid stress VESSEL (the flat PipBar is gone)
 //
@@ -377,7 +374,7 @@ private val LIQUID_HERO_RADIUS = 26.dp
 @Composable
 private fun StressHeroCard(model: StressModel, modifier: Modifier = Modifier) {
     val bandColor = StressRamp.color(model.score)
-    // The vessel fills on the SAME 0–3 scale the score uses (score / 3 → 0..1), tinted by the live band.
+    // The ruler uses the SAME 0–3 scale the score uses (score / 3 → 0..1), tinted by the live band.
     val fraction = (model.score / 3.0).coerceIn(0.0, 1.0)
     Box(
         modifier = modifier
@@ -399,70 +396,25 @@ private fun StressHeroCard(model: StressModel, modifier: Modifier = Modifier) {
                 StatePill(model.band.title, tone = model.band.tone, showsDot = true)
             }
 
-            // The liquid vessel + the count-up value rolled over it, with "of 3" + the band word beside.
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(18.dp),
-            ) {
-                // The band-tinted vessel with a WHITE count-up number over it — the HeroScoreVessel idiom.
-                // `animated` only once a real score is loaded (model != null here, so always a real value).
-                Box(
-                    modifier = Modifier
-                        .size(112.dp)
-                        .semantics {
-                            contentDescription = uiString(
-                                R.string.stress_score_accessibility,
-                                String.format(Locale.US, "%.1f", model.score),
-                                model.band.title,
-                            )
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    LiquidVessel(
-                        value = fraction,
-                        tint = bandColor,
-                        animated = true,
-                        modifier = Modifier.size(112.dp),
+            RexReadout(
+                value = model.score,
+                format = { String.format(Locale.US, "%.1f", it) },
+                fraction = fraction.toFloat(),
+                color = bandColor,
+                unit = uiString(R.string.l10n_stress_screen_of_3_46203495),
+                meaning = uiString(R.string.l10n_stress_screen_on_the_0_3_autonomic_load_8a0d5107),
+                start = "0",
+                end = "3",
+                modifier = Modifier.semantics(mergeDescendants = true) {
+                    contentDescription = uiString(
+                        R.string.stress_score_accessibility,
+                        String.format(Locale.US, "%.1f", model.score),
+                        model.band.title,
                     )
-                    // Count-up value over the vessel — white, tabular, a soft shadow for legibility, and
-                    // hit-transparent so the tap reaches the vessel (splash). Mirrors HeroScoreVessel.
-                    CountUpText(
-                        value = model.score,
-                        format = { String.format(Locale.US, "%.1f", it) },
-                        style = NoopType.number(30f, weight = FontWeight.Bold)
-                            .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
-                        color = Color.White,
-                        modifier = Modifier.clearAndSetSemantics {},
-                    )
-                }
+                },
+            )
 
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text(
-                            model.band.title,
-                            style = NoopType.display(30f),
-                            color = bandColor,
-                        )
-                        Text(
-                            uiString(R.string.l10n_stress_screen_of_3_46203495),
-                            style = NoopType.number(14f, FontWeight.Medium),
-                            color = Palette.textTertiary,
-                            modifier = Modifier.padding(start = 6.dp, bottom = 5.dp),
-                        )
-                    }
-                    Text(
-                        uiString(R.string.l10n_stress_screen_on_the_0_3_autonomic_load_8a0d5107),
-                        style = NoopType.footnote,
-                        color = Palette.textTertiary,
-                    )
-                }
-            }
-
-            // One plain-English line, full width under the vessel row.
+            // One plain-English line, full width under the readout.
             Text(
                 model.explanation,
                 style = NoopType.subhead,
@@ -1200,10 +1152,17 @@ private fun StressTotalsBar(day: DaytimeStress.Result) {
     }
 }
 
-private enum class StressTotalsBand(val title: String, val color: Color) {
-    Calm("Calm", StressRamp.CALM),         // blue — low stress
-    Moderate("Moderate", StressRamp.STEADY), // green — balanced
-    High("High", StressRamp.TENSE),        // amber — high
+private enum class StressTotalsBand(val title: String) {
+    Calm("Calm"),
+    Moderate("Moderate"),
+    High("High");
+
+    val color: Color
+        get() = when (this) {
+            Calm -> StressRamp.CALM
+            Moderate -> StressRamp.STEADY
+            High -> StressRamp.TENSE
+        }
 }
 
 /** One band's share of the scored waking hours as a liquid tube row: a swatch + label on the left, the
@@ -1277,7 +1236,7 @@ private fun SustainedBreatheCard(day: DaytimeStress.Result, onBreathe: () -> Uni
             )
             NoopButton(
                 text = uiString(R.string.l10n_stress_screen_start_a_breathe_session_9619e5c0),
-                leadingIcon = Icons.Filled.Air,
+                leadingIcon = RexIcons.Wind,
                 kind = NoopButtonKind.Primary,
                 fullWidth = true,
                 onClick = onBreathe,
@@ -1530,9 +1489,9 @@ private fun StressMethodologyCard(model: StressModel, modifier: Modifier = Modif
             )
             HorizontalDivider(color = Palette.hairline)
             Row(modifier = Modifier.fillMaxWidth()) {
-                BandLegend("0-1", "LOW", StressRamp.CALM)
-                BandLegend("1-2", "MEDIUM", StressRamp.STEADY)
-                BandLegend("2-3", "HIGH", StressRamp.TENSE)
+                BandLegend("0-1", "Low", StressRamp.CALM)
+                BandLegend("1-2", "Medium", StressRamp.STEADY)
+                BandLegend("2-3", "High", StressRamp.TENSE)
             }
         }
     }
@@ -1623,9 +1582,9 @@ private fun StressEmpty() {
 // MARK: - Stress band
 
 internal enum class StressBand(val title: String, val tone: StrandTone) {
-    Low("LOW", StrandTone.Positive),
-    Medium("MEDIUM", StrandTone.Warning),
-    High("HIGH", StrandTone.Critical);
+    Low("Low", StrandTone.Positive),
+    Medium("Medium", StrandTone.Warning),
+    High("High", StrandTone.Critical);
 
     companion object {
         fun forScore(score: Double): StressBand = when {
@@ -1645,12 +1604,13 @@ internal enum class StressBand(val title: String, val tone: StrandTone) {
 // screen. Never the gold or red→green recovery ramp.
 
 private object StressRamp {
-    val CALM = Palette.accent           // calm WHOOP blue — low
-    val STEADY = Palette.statusPositive // balanced WHOOP green — baseline
-    val TENSE = Palette.statusWarning   // high WHOOP amber — high
+    // Getters, not stored values: the object outlives a light/dark switch.
+    val CALM get() = Palette.metricCyan       // blue, low
+    val STEADY get() = Palette.statusPositive // green, at baseline
+    val TENSE get() = Palette.statusWarning   // amber, high
 
     /** The 3-stop ramp, evenly spaced (blue → green → amber). */
-    val stops: List<Pair<Float, Color>> = listOf(
+    val stops: List<Pair<Float, Color>> get() = listOf(
         0.00f to CALM,
         0.50f to STEADY,
         1.00f to TENSE,

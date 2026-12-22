@@ -15,9 +15,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -64,7 +63,7 @@ fun CycleTrackerDialog(
                 modifier = Modifier.heightIn(max = Metrics.dialogScrollableMaxHeight).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(Metrics.gap),
             ) {
-                Text(uiString(com.noop.R.string.cycle_tracker_current_estimate).uppercase(Locale.getDefault()), style = NoopType.overline, color = Palette.textTertiary)
+                Text(uiString(com.noop.R.string.cycle_tracker_current_estimate), style = NoopType.overline, color = Palette.textTertiary)
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                     Text(cycleTrackerPhase(result.phase), style = NoopType.headline, color = Palette.textPrimary)
                     Spacer(Modifier.weight(1f))
@@ -80,7 +79,7 @@ fun CycleTrackerDialog(
                 }
 
                 HorizontalDivider(color = Palette.hairline)
-                Text(uiString(com.noop.R.string.cycle_tracker_log_heading).uppercase(Locale.getDefault()), style = NoopType.overline, color = Palette.textTertiary)
+                Text(uiString(com.noop.R.string.cycle_tracker_log_heading), style = NoopType.overline, color = Palette.textTertiary)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -99,7 +98,7 @@ fun CycleTrackerDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
                 ) {
-                    Icon(Icons.Filled.CalendarMonth, contentDescription = null, tint = Palette.restColor, modifier = Modifier.size(Metrics.iconSmall))
+                    Icon(RexIcons.Calendar, contentDescription = null, tint = Palette.restColor, modifier = Modifier.size(Metrics.iconSmall))
                     Text(selectedDay.format(cycleTrackerDateFormatter()), style = NoopType.body, color = Palette.textPrimary)
                 }
                 TextButton(onClick = { onLog(selectedKey) }, enabled = !alreadyLogged) {
@@ -113,7 +112,7 @@ fun CycleTrackerDialog(
 
                 HorizontalDivider(color = Palette.hairline)
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(uiString(com.noop.R.string.cycle_tracker_logged_starts).uppercase(Locale.getDefault()), style = NoopType.overline, color = Palette.textTertiary)
+                    Text(uiString(com.noop.R.string.cycle_tracker_logged_starts), style = NoopType.overline, color = Palette.textTertiary)
                     Spacer(Modifier.weight(1f))
                     if (starts.isNotEmpty()) {
                         TextButton(onClick = { confirmingDeleteAll = true }) {
@@ -129,7 +128,7 @@ fun CycleTrackerDialog(
                             Text(cycleTrackerPrettyDay(day), style = NoopType.bodyNumber, color = Palette.textPrimary)
                             Spacer(Modifier.weight(1f))
                             TextButton(onClick = { onDelete(day) }) {
-                                Icon(Icons.Filled.Delete, contentDescription = uiString(com.noop.R.string.cycle_tracker_delete_day, cycleTrackerPrettyDay(day)), tint = Palette.statusCritical)
+                                Icon(Icons.Outlined.Delete, contentDescription = uiString(com.noop.R.string.cycle_tracker_delete_day, cycleTrackerPrettyDay(day)), tint = Palette.statusCritical)
                             }
                         }
                         if (index < starts.lastIndex) HorizontalDivider(color = Palette.hairline)
@@ -139,7 +138,7 @@ fun CycleTrackerDialog(
                 HorizontalDivider(color = Palette.hairline)
                 Text(CyclePhaseEngine.awarenessLine, style = NoopType.footnote, color = Palette.textTertiary)
                 Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space8), verticalAlignment = Alignment.Top) {
-                    Icon(Icons.Filled.Lock, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(Metrics.iconTiny))
+                    Icon(Icons.Outlined.Lock, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(Metrics.iconTiny))
                     Text(uiString(com.noop.R.string.cycle_tracker_privacy), style = NoopType.footnote, color = Palette.textTertiary)
                 }
             }
@@ -180,7 +179,7 @@ fun MenstrualCycleHomeCard(
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                 Icon(
-                    Icons.Filled.CalendarMonth,
+                    RexIcons.Calendar,
                     contentDescription = null,
                     tint = Palette.restColor,
                     modifier = Modifier.size(Metrics.iconSmall),
@@ -241,7 +240,7 @@ fun MenstrualCycleHomeCard(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space8), verticalAlignment = Alignment.Top) {
-                Icon(Icons.Filled.Lock, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(Metrics.iconTiny))
+                Icon(Icons.Outlined.Lock, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(Metrics.iconTiny))
                 Text(uiString(com.noop.R.string.cycle_tracker_privacy), style = NoopType.footnote, color = Palette.textTertiary)
             }
         }

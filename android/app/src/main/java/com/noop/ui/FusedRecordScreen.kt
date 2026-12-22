@@ -19,8 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.HorizontalDivider
@@ -152,7 +150,7 @@ fun FusedRecordScreen(
 @Composable
 private fun DayBadgeRow(owner: FusionSource?) {
     val text = if (owner != null) {
-        "Today's scores owned by ${owner.displayName}"
+        uiString(R.string.fused_scores_owner, brandText(owner.displayName))
     } else {
         "Scores still calibrating, no single day-owner yet"
     }
@@ -266,7 +264,7 @@ private fun FusedMetricRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                SourceBadge("from ${point.winningSource.displayName}", tint = Palette.accent)
+                SourceBadge("from ${brandText(point.winningSource.displayName)}", tint = Palette.accent)
                 point.contributors.firstOrNull()?.reason?.let { reason ->
                     Text(reason, style = NoopType.footnote, color = Palette.textTertiary)
                 }
@@ -285,7 +283,7 @@ private fun AgreementLine(point: FusedMetricPoint, onCompare: () -> Unit) {
 
         AgreementState.AGREE -> if (other != null) {
             Text(
-                uiString(R.string.l10n_fused_record_screen_other_source_displayname_agrees_fusionformat_value_78e29c2a, other.source.displayName, FusionFormat.value(other.value, point.metric)),
+                uiString(R.string.l10n_fused_record_screen_other_source_displayname_agrees_fusionformat_value_78e29c2a, brandText(other.source.displayName), FusionFormat.value(other.value, point.metric)),
                 style = NoopType.footnote,
                 color = Palette.textTertiary,
             )
@@ -298,7 +296,7 @@ private fun AgreementLine(point: FusedMetricPoint, onCompare: () -> Unit) {
             ) {
                 StatePill("Differs slightly", tone = StrandTone.Neutral, showsDot = false)
                 Text(
-                    uiString(R.string.l10n_fused_record_screen_other_source_displayname_fusionformat_value_other_207f7548, other.source.displayName, FusionFormat.value(other.value, point.metric)),
+                    uiString(R.string.l10n_fused_record_screen_other_source_displayname_fusionformat_value_other_207f7548, brandText(other.source.displayName), FusionFormat.value(other.value, point.metric)),
                     style = NoopType.footnote,
                     color = Palette.textSecondary,
                 )
@@ -323,7 +321,7 @@ private fun AgreementLine(point: FusedMetricPoint, onCompare: () -> Unit) {
                 modifier = Modifier.weight(1f, fill = false),
             )
             Icon(
-                Icons.Filled.ChevronRight,
+                RexIcons.Chevron,
                 contentDescription = null,
                 tint = Palette.textTertiary,
                 modifier = Modifier.size(14.dp),
@@ -334,7 +332,7 @@ private fun AgreementLine(point: FusedMetricPoint, onCompare: () -> Unit) {
 
 private fun conflictSummary(point: FusedMetricPoint): String {
     val other = point.contributors.drop(1).firstOrNull() ?: return "Tap to compare"
-    return "${other.source.displayName} says ${FusionFormat.value(other.value, point.metric)}. Tap to compare"
+    return "${brandText(other.source.displayName)} says ${FusionFormat.value(other.value, point.metric)}. Tap to compare"
 }
 
 // MARK: - Conflict-compare dialog
@@ -381,13 +379,13 @@ private fun ConflictCompareDialog(row: FusedRow, onDismiss: () -> Unit) {
                         verticalAlignment = Alignment.Top,
                     ) {
                         Icon(
-                            Icons.Outlined.Info,
+                            RexIcons.InfoCircle,
                             contentDescription = null,
                             tint = Palette.accent,
                             modifier = Modifier.size(16.dp),
                         )
                         Text(
-                            uiString(R.string.l10n_fused_record_screen_noop_shows_the_winner_source_displayname_4a3892cc, winner.source.displayName, winner.reason),
+                            uiString(R.string.l10n_fused_record_screen_noop_shows_the_winner_source_displayname_4a3892cc, brandText(winner.source.displayName), winner.reason),
                             style = NoopType.subhead,
                             color = Palette.textSecondary,
                         )
@@ -421,7 +419,7 @@ private fun ContributorRow(
                 contentDescription = uiString(
                     if (isWinner) R.string.fused_record_contribution_in_use
                     else R.string.l10n_fused_record_screen_contrib_source_displayname_fusionformat_value_contrib_d182dd7f,
-                    contrib.source.displayName,
+                    brandText(contrib.source.displayName),
                     FusionFormat.value(contrib.value, metricKey),
                 )
             },
@@ -437,7 +435,7 @@ private fun ContributorRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 SourceBadge(
-                    contrib.source.displayName,
+                    brandText(contrib.source.displayName),
                     tint = if (isWinner) Palette.accent else Palette.textTertiary,
                 )
                 if (isWinner) StatePill("Using", tone = StrandTone.Accent, showsDot = true)

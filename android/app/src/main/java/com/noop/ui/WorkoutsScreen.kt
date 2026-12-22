@@ -25,54 +25,49 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Accessible
+import androidx.compose.material.icons.automirrored.outlined.Accessible
+import androidx.compose.material.icons.automirrored.outlined.DirectionsBike
+import androidx.compose.material.icons.automirrored.outlined.MergeType
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DownhillSkiing
+import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.Hiking
+import androidx.compose.material.icons.outlined.IceSkating
+import androidx.compose.material.icons.outlined.Kayaking
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Pool
+import androidx.compose.material.icons.outlined.RadioButtonUnchecked
+import androidx.compose.material.icons.outlined.Rowing
+import androidx.compose.material.icons.outlined.Sailing
+import androidx.compose.material.icons.outlined.ScubaDiving
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.SelfImprovement
+import androidx.compose.material.icons.outlined.Skateboarding
+import androidx.compose.material.icons.outlined.Snowboarding
+import androidx.compose.material.icons.outlined.Snowshoeing
+import androidx.compose.material.icons.outlined.SportsBaseball
+import androidx.compose.material.icons.outlined.SportsBasketball
+import androidx.compose.material.icons.outlined.SportsCricket
+import androidx.compose.material.icons.outlined.SportsEsports
+import androidx.compose.material.icons.outlined.SportsFootball
+import androidx.compose.material.icons.outlined.SportsGolf
+import androidx.compose.material.icons.outlined.SportsGymnastics
+import androidx.compose.material.icons.outlined.SportsHandball
+import androidx.compose.material.icons.outlined.SportsHockey
+import androidx.compose.material.icons.outlined.SportsMartialArts
+import androidx.compose.material.icons.outlined.SportsMotorsports
+import androidx.compose.material.icons.outlined.SportsRugby
+import androidx.compose.material.icons.outlined.SportsSoccer
+import androidx.compose.material.icons.outlined.SportsTennis
+import androidx.compose.material.icons.outlined.SportsVolleyball
+import androidx.compose.material.icons.outlined.Surfing
+import androidx.compose.material.icons.outlined.Terrain
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
-import androidx.compose.material.icons.filled.Hiking
-import androidx.compose.material.icons.filled.IceSkating
-import androidx.compose.material.icons.filled.Kayaking
-import androidx.compose.material.icons.filled.Sailing
-import androidx.compose.material.icons.filled.ScubaDiving
-import androidx.compose.material.icons.filled.Skateboarding
-import androidx.compose.material.icons.filled.Snowshoeing
-import androidx.compose.material.icons.filled.SportsCricket
-import androidx.compose.material.icons.filled.SportsFootball
-import androidx.compose.material.icons.filled.SportsHandball
-import androidx.compose.material.icons.filled.SportsHockey
-import androidx.compose.material.icons.filled.SportsRugby
-import androidx.compose.material.icons.filled.Surfing
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.automirrored.filled.MergeType
-import androidx.compose.material.icons.filled.RadioButtonUnchecked
-import androidx.compose.material.icons.filled.SportsEsports
-import androidx.compose.material.icons.filled.SportsMotorsports
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.automirrored.filled.DirectionsBike
-import androidx.compose.material.icons.automirrored.filled.DirectionsRun
-import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Pool
-import androidx.compose.material.icons.filled.Rowing
-import androidx.compose.material.icons.filled.SelfImprovement
-import androidx.compose.material.icons.filled.DownhillSkiing
-import androidx.compose.material.icons.filled.Snowboarding
-import androidx.compose.material.icons.filled.SportsBaseball
-import androidx.compose.material.icons.filled.SportsBasketball
-import androidx.compose.material.icons.filled.SportsGolf
-import androidx.compose.material.icons.filled.SportsGymnastics
-import androidx.compose.material.icons.filled.SportsMartialArts
-import androidx.compose.material.icons.filled.SportsVolleyball
-import androidx.compose.material.icons.filled.Terrain
-import androidx.compose.material.icons.automirrored.filled.ShowChart
-import androidx.compose.material.icons.filled.SportsSoccer
-import androidx.compose.material.icons.filled.SportsTennis
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -104,7 +99,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -428,7 +422,7 @@ private fun PostLogNoteBanner(text: String) {
         verticalAlignment = Alignment.Top,
     ) {
         Icon(
-            Icons.AutoMirrored.Filled.ShowChart,
+            RexIcons.Trends,
             contentDescription = null,
             tint = Palette.effortColor,
             modifier = Modifier.size(16.dp),
@@ -455,7 +449,7 @@ internal fun AddWorkoutButton(
 ) {
     NoopButton(
         text = uiString(R.string.l10n_workouts_screen_add_workout_a196a2cc),
-        leadingIcon = Icons.Filled.Add,
+        leadingIcon = RexIcons.Add,
         kind = kind,
         modifier = modifier
     ) { onAdd() }
@@ -574,11 +568,11 @@ private fun FilterBar(
         OutlinedTextField(
             value = filter.search,
             onValueChange = onSearch,
-            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(18.dp)) },
+            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(18.dp)) },
             trailingIcon = {
                 if (filter.search.isNotEmpty()) {
                     IconButton(onClick = { onSearch("") }) {
-                        Icon(Icons.Filled.Close, contentDescription = uiString(R.string.l10n_workouts_screen_clear_search_67300d0f), tint = Palette.textTertiary, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Outlined.Close, contentDescription = uiString(R.string.l10n_workouts_screen_clear_search_67300d0f), tint = Palette.textTertiary, modifier = Modifier.size(16.dp))
                     }
                 }
             },
@@ -597,7 +591,7 @@ private fun FilterBar(
                         .semantics { contentDescription = uiString(R.string.l10n_workouts_screen_clear_filters_41222671) },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Filled.Close, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Outlined.Close, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(uiString(R.string.l10n_workouts_screen_clear_719ea396), style = NoopType.footnote, color = Palette.textSecondary)
                 }
@@ -633,7 +627,7 @@ private fun FilterPillMenu(
             )
             Spacer(Modifier.width(4.dp))
             Icon(
-                Icons.Filled.KeyboardArrowDown,
+                Icons.Outlined.KeyboardArrowDown,
                 contentDescription = null,
                 tint = if (active) Palette.effortColor else Palette.textSecondary,
                 modifier = Modifier.size(14.dp),
@@ -691,7 +685,7 @@ private fun sessionSelectionKey(row: WorkoutRow): String = "${row.startTs}|${row
 // is a translucent near-black (mock rgba(13,14,20,.80)) so it floats over the day-of-sky; the vessel + the
 // white count-up read crisp on it. Radius 26 + a white@0.11 hairline give the frosted-glass edge. (These
 // are file-scoped to Workouts — the Today equivalents are private to that file.)
-private val LIQUID_HERO_RADIUS: Dp = 26.dp
+private val LIQUID_HERO_RADIUS: Dp = Metrics.cardRadius
 
 // MARK: - Effort hero (typical-effort liquid vessel over the day-of-sky)
 //
@@ -731,57 +725,32 @@ private fun EffortHero(
             .border(1.dp, Palette.heroBorder.copy(alpha = Palette.heroBorder.alpha * CardAppearance.opacity), RoundedCornerShape(LIQUID_HERO_RADIUS))
             .padding(20.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(18.dp),
-            ) {
-                Overline("Typical effort", color = Palette.effortColor)
-                Box(modifier = Modifier.size(140.dp), contentAlignment = Alignment.Center) {
-                    LiquidVessel(
-                        value = fraction,
-                        tint = Palette.effortColor,
-                        // Only slosh once a real Effort value is loaded; an empty window poses static + empty.
-                        animated = hasEffort,
-                        modifier = Modifier.size(140.dp),
-                    )
-                    if (hasEffort) {
-                        // Count-up number over the vessel — white, tabular, a soft shadow for legibility,
-                        // hit-transparent so the tap reaches the vessel (splash). Honours the Effort scale.
-                        CountUpText(
-                            // `shownEffort` is already the display-scaled value, so the interpolated `it` is
-                            // in the user's scale — roll it up with the same one-decimal format as before.
-                            value = shownEffort,
-                            format = { oneDecimal(it) },
-                            style = NoopType.number(30f, weight = FontWeight.Bold)
-                                .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
-                            color = Color.White,
-                            modifier = Modifier.clearAndSetSemantics {},
-                        )
-                    }
-                }
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12)) {
+            Text(
+                uiString(R.string.l10n_workouts_screen_effort_this_effectiverange_heroword_0bd5e794, effectiveRange.heroWord),
+                style = NoopType.headline,
+                color = Palette.textPrimary,
+            )
+            // The number is in the reader's Effort scale; the ruler's place is the same on either scale.
+            RexReadout(
+                value = shownEffort.takeIf { hasEffort },
+                format = { oneDecimal(it) },
+                fraction = fraction.toFloat(),
+                color = Palette.effortColor,
+                meaning = "Typical effort",
+                start = "0",
+                end = UnitFormatter.effortValue(100.0, effortScale).roundToInt().toString(),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap), modifier = Modifier.fillMaxWidth()) {
+                HeroStat("Sessions", "${rows.size}", Palette.textPrimary, Modifier.weight(1f))
+                HeroStat("Active", oneDecimal(totalTimeH) + "h", Palette.textPrimary, Modifier.weight(1f))
             }
-            Spacer(Modifier.width(20.dp))
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(
-                    uiString(R.string.l10n_workouts_screen_effort_this_effectiverange_heroword_0bd5e794, effectiveRange.heroWord),
-                    style = NoopType.headline,
-                    color = Palette.textPrimary,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap), modifier = Modifier.fillMaxWidth()) {
-                    HeroStat("Sessions", "${rows.size}", Palette.effortColor, Modifier.weight(1f))
-                    HeroStat("Active", oneDecimal(totalTimeH) + "h", Palette.textPrimary, Modifier.weight(1f))
-                }
-                Text(
-                    if (modal != null) "Mostly ${WorkoutEditing.displaySport(modal.sport)} (${effectiveRange.caption})."
-                    else "Logged sessions across ${effectiveRange.caption}.",
-                    style = NoopType.footnote,
-                    color = Palette.textTertiary,
-                )
-            }
+            Text(
+                if (modal != null) "Mostly ${WorkoutEditing.displaySport(modal.sport)} (${effectiveRange.caption})."
+                else "Logged sessions across ${effectiveRange.caption}.",
+                style = NoopType.footnote,
+                color = Palette.textTertiary,
+            )
         }
     }
 }
@@ -1064,7 +1033,7 @@ private fun SportCard(g: SportGroup, zones: ZoneSummary?) {
             Row(modifier = Modifier.fillMaxWidth()) {
                 MiniStat("Sessions", "${g.count}", Modifier.weight(1f))
                 MiniStat("Time", oneDecimal(g.totalTimeH) + "h", Modifier.weight(1f))
-                MiniStat("Kcal", grouped(g.totalKcal), Modifier.weight(1f), tint = Palette.metricAmber)
+                MiniStat("Kcal", grouped(g.totalKcal), Modifier.weight(1f))
                 MiniStat("Avg/sess", "${g.avgTimePerSessionMin.roundToInt()}m", Modifier.weight(1f))
             }
         }
@@ -1276,12 +1245,12 @@ private fun SelectionToolbar(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ToolbarAction(
-            "Merge (${chosen.size})", Icons.AutoMirrored.Filled.MergeType,
+            "Merge (${chosen.size})", Icons.AutoMirrored.Outlined.MergeType,
             tint = if (canMerge) Palette.effortColor else Palette.textTertiary,
             enabled = canMerge, onClick = { onMerge(chosen) },
         )
         ToolbarAction(
-            "Delete (${chosen.size})", Icons.Filled.Delete,
+            "Delete (${chosen.size})", Icons.Outlined.Delete,
             tint = if (chosen.isEmpty()) Palette.textTertiary else Palette.metricRose,
             enabled = chosen.isNotEmpty(), onClick = { onBulkDelete(chosen) },
         )
@@ -1343,7 +1312,7 @@ private fun ColHeader(text: String, modifier: Modifier, align: TextAlign) {
     // Built from the overline style directly (not the Overline composable) so the
     // numeric columns can right-align their headers over the right-aligned cells.
     Text(
-        text = text.uppercase(),
+        text = text,
         style = NoopType.overline,
         color = Palette.textSecondary,
         textAlign = align,
@@ -1399,14 +1368,14 @@ private fun SessionRow(
         if (selectionMode) {
             if (selectable) {
                 Icon(
-                    if (selected) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
+                    if (selected) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
                     contentDescription = null,
                     tint = if (selected) Palette.effortColor else Palette.textTertiary,
                     modifier = Modifier.size(22.dp),
                 )
             } else {
                 Icon(
-                    Icons.Filled.Lock,
+                    Icons.Outlined.Lock,
                     contentDescription = null,
                     tint = Palette.textTertiary.copy(alpha = 0.6f),
                     modifier = Modifier.size(16.dp),
@@ -1441,12 +1410,12 @@ private fun SessionRow(
         Cell(
             row.avgHr?.toString() ?: "–",
             Modifier.weight(1.1f),
-            color = if (row.avgHr != null) Palette.metricRose else null,
+            color = if (row.avgHr != null) Palette.textPrimary else null,
         )
         Cell(
             row.energyKcal?.let { grouped(it) } ?: "–",
             Modifier.weight(1f),
-            color = if (row.energyKcal != null) Palette.metricAmber else null,
+            color = if (row.energyKcal != null) Palette.textPrimary else null,
         )
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
             val (srcLabel, srcTint) = row.sourceBadge
@@ -1973,7 +1942,7 @@ private fun RowActionsMenu(
     var relabelOpen by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }, modifier = Modifier.size(32.dp)) {
-            Icon(Icons.Filled.MoreVert, contentDescription = uiString(R.string.l10n_workouts_screen_workout_actions_88be5c37),
+            Icon(Icons.Outlined.MoreVert, contentDescription = uiString(R.string.l10n_workouts_screen_workout_actions_88be5c37),
                 tint = Palette.textTertiary, modifier = Modifier.size(18.dp))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -2135,7 +2104,7 @@ private fun ManualWorkoutDialog(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        Icons.AutoMirrored.Filled.DirectionsRun,
+                        RexIcons.Run,
                         contentDescription = null,
                         tint = Palette.effortColor,
                         modifier = Modifier.size(18.dp),
@@ -2294,7 +2263,7 @@ private fun SpanTimeField(caption: String, millis: Long, onPick: (Long) -> Unit)
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(Icons.Filled.CalendarMonth, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.width(16.dp))
+            Icon(RexIcons.Calendar, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.width(16.dp))
             Text(label, style = NoopType.body, color = Palette.textPrimary)
         }
     }
@@ -2613,40 +2582,40 @@ internal fun sportIcon(sport: String): ImageVector = when (sport.lowercase().tri
     // its closest Material sports glyph); free-typed / auto-detected labels fall through to the fuzzy
     // matcher below. Sports Material has no dedicated glyph for (Dancing, Frisbee, Archery, Fishing,
     // Hunting, Curling, Horseback riding, Elliptical, ...) resolve to the generic FitnessCenter there.
-    "running", "treadmill run" -> Icons.AutoMirrored.Filled.DirectionsRun
-    "walking", "treadmill walk" -> Icons.AutoMirrored.Filled.DirectionsWalk
-    "hiking", "rucking" -> Icons.Filled.Hiking
-    "cycling", "indoor cycle", "spinning", "mountain biking" -> Icons.AutoMirrored.Filled.DirectionsBike
-    "open-water swim", "pool swim", "water polo" -> Icons.Filled.Pool
-    "rowing", "row machine" -> Icons.Filled.Rowing
-    "kayaking", "stand-up paddleboard" -> Icons.Filled.Kayaking
-    "surfing" -> Icons.Filled.Surfing
-    "sailing" -> Icons.Filled.Sailing
-    "scuba diving" -> Icons.Filled.ScubaDiving
-    "skiing" -> Icons.Filled.DownhillSkiing
-    "snowboarding" -> Icons.Filled.Snowboarding
-    "snowshoeing" -> Icons.Filled.Snowshoeing
-    "ice skating" -> Icons.Filled.IceSkating
-    "inline skating", "skateboarding" -> Icons.Filled.Skateboarding
-    "hiit", "gymnastics" -> Icons.Filled.SportsGymnastics
-    "yoga", "pilates", "stretching", "meditation" -> Icons.Filled.SelfImprovement
-    "boxing", "martial arts", "kickboxing", "fencing" -> Icons.Filled.SportsMartialArts
-    "basketball", "netball" -> Icons.Filled.SportsBasketball
-    "soccer", "gaelic football" -> Icons.Filled.SportsSoccer
-    "american football", "australian football" -> Icons.Filled.SportsFootball
-    "rugby" -> Icons.Filled.SportsRugby
-    "cricket" -> Icons.Filled.SportsCricket
-    "baseball", "softball", "bowling" -> Icons.Filled.SportsBaseball
-    "handball" -> Icons.Filled.SportsHandball
-    "ice hockey", "field hockey", "lacrosse" -> Icons.Filled.SportsHockey
+    "running", "treadmill run" -> RexIcons.Run
+    "walking", "treadmill walk" -> RexIcons.Shoe
+    "hiking", "rucking" -> Icons.Outlined.Hiking
+    "cycling", "indoor cycle", "spinning", "mountain biking" -> Icons.AutoMirrored.Outlined.DirectionsBike
+    "open-water swim", "pool swim", "water polo" -> Icons.Outlined.Pool
+    "rowing", "row machine" -> Icons.Outlined.Rowing
+    "kayaking", "stand-up paddleboard" -> Icons.Outlined.Kayaking
+    "surfing" -> Icons.Outlined.Surfing
+    "sailing" -> Icons.Outlined.Sailing
+    "scuba diving" -> Icons.Outlined.ScubaDiving
+    "skiing" -> Icons.Outlined.DownhillSkiing
+    "snowboarding" -> Icons.Outlined.Snowboarding
+    "snowshoeing" -> Icons.Outlined.Snowshoeing
+    "ice skating" -> Icons.Outlined.IceSkating
+    "inline skating", "skateboarding" -> Icons.Outlined.Skateboarding
+    "hiit", "gymnastics" -> Icons.Outlined.SportsGymnastics
+    "yoga", "pilates", "stretching", "meditation" -> Icons.Outlined.SelfImprovement
+    "boxing", "martial arts", "kickboxing", "fencing" -> Icons.Outlined.SportsMartialArts
+    "basketball", "netball" -> Icons.Outlined.SportsBasketball
+    "soccer", "gaelic football" -> Icons.Outlined.SportsSoccer
+    "american football", "australian football" -> Icons.Outlined.SportsFootball
+    "rugby" -> Icons.Outlined.SportsRugby
+    "cricket" -> Icons.Outlined.SportsCricket
+    "baseball", "softball", "bowling" -> Icons.Outlined.SportsBaseball
+    "handball" -> Icons.Outlined.SportsHandball
+    "ice hockey", "field hockey", "lacrosse" -> Icons.Outlined.SportsHockey
     "tennis", "badminton", "squash", "racquetball", "table tennis", "padel", "pickleball" ->
-        Icons.Filled.SportsTennis
-    "volleyball", "sand volleyball", "spikeball" -> Icons.Filled.SportsVolleyball
-    "golf" -> Icons.Filled.SportsGolf
-    "climbing" -> Icons.Filled.Terrain
-    "wheelchair" -> Icons.AutoMirrored.Filled.Accessible
-    "gaming" -> Icons.Filled.SportsEsports
-    "motor racing" -> Icons.Filled.SportsMotorsports
+        Icons.Outlined.SportsTennis
+    "volleyball", "sand volleyball", "spikeball" -> Icons.Outlined.SportsVolleyball
+    "golf" -> Icons.Outlined.SportsGolf
+    "climbing" -> Icons.Outlined.Terrain
+    "wheelchair" -> Icons.AutoMirrored.Outlined.Accessible
+    "gaming" -> Icons.Outlined.SportsEsports
+    "motor racing" -> Icons.Outlined.SportsMotorsports
     else -> sportIconFuzzy(sport)
 }
 
@@ -2655,38 +2624,38 @@ internal fun sportIcon(sport: String): ImageVector = when (sport.lowercase().tri
 private fun sportIconFuzzy(sport: String): ImageVector {
     val s = sport.lowercase()
     return when {
-        s.contains("run") -> Icons.AutoMirrored.Filled.DirectionsRun
-        s.contains("walk") || s.contains("hike") -> Icons.AutoMirrored.Filled.DirectionsWalk
-        s.contains("cycl") || s.contains("bike") || s.contains("ride") || s.contains("spin") -> Icons.AutoMirrored.Filled.DirectionsBike
+        s.contains("run") -> RexIcons.Run
+        s.contains("walk") || s.contains("hike") -> RexIcons.Shoe
+        s.contains("cycl") || s.contains("bike") || s.contains("ride") || s.contains("spin") -> Icons.AutoMirrored.Outlined.DirectionsBike
         // "polo" alone used to land here, which gave horseback Polo a swimming-pool glyph. Water polo
         // is matched exactly above; this only needs to catch the free-typed run-together spelling.
-        s.contains("swim") || s.contains("water polo") || s.contains("waterpolo") -> Icons.Filled.Pool
-        s.contains("row") -> Icons.Filled.Rowing
-        s.contains("kayak") || s.contains("paddle") -> Icons.Filled.Kayaking
-        s.contains("surf") -> Icons.Filled.Surfing
-        s.contains("sail") -> Icons.Filled.Sailing
-        s.contains("scuba") || s.contains("dive") -> Icons.Filled.ScubaDiving
-        s.contains("snowboard") -> Icons.Filled.Snowboarding
-        s.contains("ski") -> Icons.Filled.DownhillSkiing
-        s.contains("skat") || s.contains("board") -> Icons.Filled.Skateboarding
-        s.contains("cricket") -> Icons.Filled.SportsCricket
-        s.contains("rugby") -> Icons.Filled.SportsRugby
-        s.contains("hockey") -> Icons.Filled.SportsHockey
-        s.contains("handball") -> Icons.Filled.SportsHandball
-        s.contains("softball") || s.contains("baseball") || s.contains("bowl") -> Icons.Filled.SportsBaseball
-        s.contains("yoga") || s.contains("pilates") || s.contains("meditat") || s.contains("stretch") -> Icons.Filled.SelfImprovement
-        s.contains("strength") || s.contains("weight") || s.contains("lift") -> Icons.Filled.FitnessCenter
-        s.contains("box") || s.contains("martial") || s.contains("jiu") || s.contains("judo") || s.contains("karate") || s.contains("muay") || s.contains("wrestl") || s.contains("fenc") -> Icons.Filled.SportsMartialArts
-        s.contains("hiit") || s.contains("functional") || s.contains("gymnast") -> Icons.Filled.SportsGymnastics
-        s.contains("tennis") || s.contains("padel") || s.contains("pickle") || s.contains("squash") || s.contains("racquet") || s.contains("badminton") -> Icons.Filled.SportsTennis
-        s.contains("volleyball") -> Icons.Filled.SportsVolleyball
-        s.contains("golf") -> Icons.Filled.SportsGolf
-        s.contains("climb") -> Icons.Filled.Terrain
-        s.contains("soccer") || s.contains("football") -> Icons.Filled.SportsSoccer
-        s.contains("basketball") || s.contains("netball") -> Icons.Filled.SportsBasketball
-        s.contains("gaming") || s.contains("esport") -> Icons.Filled.SportsEsports
-        s.contains("motor") || s.contains("racing") -> Icons.Filled.SportsMotorsports
-        s.contains("wheelchair") -> Icons.AutoMirrored.Filled.Accessible
-        else -> Icons.Filled.FitnessCenter
+        s.contains("swim") || s.contains("water polo") || s.contains("waterpolo") -> Icons.Outlined.Pool
+        s.contains("row") -> Icons.Outlined.Rowing
+        s.contains("kayak") || s.contains("paddle") -> Icons.Outlined.Kayaking
+        s.contains("surf") -> Icons.Outlined.Surfing
+        s.contains("sail") -> Icons.Outlined.Sailing
+        s.contains("scuba") || s.contains("dive") -> Icons.Outlined.ScubaDiving
+        s.contains("snowboard") -> Icons.Outlined.Snowboarding
+        s.contains("ski") -> Icons.Outlined.DownhillSkiing
+        s.contains("skat") || s.contains("board") -> Icons.Outlined.Skateboarding
+        s.contains("cricket") -> Icons.Outlined.SportsCricket
+        s.contains("rugby") -> Icons.Outlined.SportsRugby
+        s.contains("hockey") -> Icons.Outlined.SportsHockey
+        s.contains("handball") -> Icons.Outlined.SportsHandball
+        s.contains("softball") || s.contains("baseball") || s.contains("bowl") -> Icons.Outlined.SportsBaseball
+        s.contains("yoga") || s.contains("pilates") || s.contains("meditat") || s.contains("stretch") -> Icons.Outlined.SelfImprovement
+        s.contains("strength") || s.contains("weight") || s.contains("lift") -> Icons.Outlined.FitnessCenter
+        s.contains("box") || s.contains("martial") || s.contains("jiu") || s.contains("judo") || s.contains("karate") || s.contains("muay") || s.contains("wrestl") || s.contains("fenc") -> Icons.Outlined.SportsMartialArts
+        s.contains("hiit") || s.contains("functional") || s.contains("gymnast") -> Icons.Outlined.SportsGymnastics
+        s.contains("tennis") || s.contains("padel") || s.contains("pickle") || s.contains("squash") || s.contains("racquet") || s.contains("badminton") -> Icons.Outlined.SportsTennis
+        s.contains("volleyball") -> Icons.Outlined.SportsVolleyball
+        s.contains("golf") -> Icons.Outlined.SportsGolf
+        s.contains("climb") -> Icons.Outlined.Terrain
+        s.contains("soccer") || s.contains("football") -> Icons.Outlined.SportsSoccer
+        s.contains("basketball") || s.contains("netball") -> Icons.Outlined.SportsBasketball
+        s.contains("gaming") || s.contains("esport") -> Icons.Outlined.SportsEsports
+        s.contains("motor") || s.contains("racing") -> Icons.Outlined.SportsMotorsports
+        s.contains("wheelchair") -> Icons.AutoMirrored.Outlined.Accessible
+        else -> Icons.Outlined.FitnessCenter
     }
 }

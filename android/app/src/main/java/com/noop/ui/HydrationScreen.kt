@@ -20,11 +20,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.LocalDrink
-import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.material.icons.automirrored.outlined.Undo
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -73,16 +70,16 @@ import java.util.Locale
 // tube), the flat cards keep the frosted surface. All data bindings, the pure HydrationGoal engine, and the
 // local-only HydrationStore reads/writes are UNCHANGED — this is a restyle only. Mirrors the iOS HydrationView.
 
-/** The reset accent blue (matches NoopButton's pinned iOS `StrandPalette.accent`: #234F9E / #60A0E0). */
+/** Water reads in the cardio blue, the one blue of the palette. */
 private val hydrationAccent: Color
-    @Composable get() = if (Palette.isLight) Color(0xFF234F9E) else Color(0xFF60A0E0)
+    @Composable get() = Palette.metricCyan
 
 // MARK: - Liquid hero tokens (shared with the liquid Today hero card)
 //
 // The frosted translucent near-black the hydration vessel floats on (mock rgba(13,14,20,.80)), so the vessel
 // + the white count-up litre figure read crisp over the day-of-sky. Radius 26 + a white@0.11 hairline give
 // the frosted-glass edge. Same numbers as the liquid Today heroCard (TodayScreen.kt LIQUID_HERO_*).
-private val LIQUID_HERO_RADIUS = 26.dp
+private val LIQUID_HERO_RADIUS = Metrics.cardRadius
 
 /** Upper bound (ml) for a single custom hydration log (#798) - a sane cap so a stray digit can't bank an
  *  absurd 50-litre day. A 3-litre container covers any realistic bottle/jug. Mirrors the iOS clamp. */
@@ -227,19 +224,13 @@ fun HydrationScreen(viewModel: AppViewModel) {
                             CountUpText(
                                 value = totalMl / 1000.0,
                                 format = { String.format(Locale.US, "%.1f", it) },
-                                style = NoopType.number(40f, weight = FontWeight.Bold).copy(
-                                    shadow = Shadow(
-                                        color = Color.Black.copy(alpha = 0.5f),
-                                        offset = Offset(0f, 1f),
-                                        blurRadius = 6f,
-                                    ),
-                                ),
-                                color = Color.White,
+                                style = NoopType.number(40f),
+                                color = Palette.textPrimary,
                             )
                             Text(
                                 String.format(Locale.US, "of %.1f L", goalMl / 1000.0),
                                 style = NoopType.subhead,
-                                color = Color.White.copy(alpha = 0.72f),
+                                color = Palette.textSecondary,
                             )
                         }
                     }
@@ -260,7 +251,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
                     Text(
                         uiString(R.string.l10n_hydration_screen_kotlin_math_min_100_fraction_100_72f2dfde, kotlin.math.min(100, (fraction * 100).toInt())),
                         style = NoopType.footnote,
-                        color = Color.White.copy(alpha = 0.6f),
+                        color = Palette.textSecondary,
                     )
                 }
             }
@@ -273,19 +264,19 @@ fun HydrationScreen(viewModel: AppViewModel) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 LiquidLogTile(
                     label = uiString(R.string.l10n_hydration_screen_sip_78cca3e8),
-                    icon = Icons.Filled.WaterDrop,
+                    icon = RexIcons.Droplet,
                     accent = accent,
                     modifier = Modifier.weight(1f),
                 ) { log(HydrationGoal.SIP_ML) }
                 LiquidLogTile(
                     label = uiString(R.string.l10n_hydration_screen_cup_04b95071),
-                    icon = Icons.Filled.LocalDrink,
+                    icon = RexIcons.Droplet,
                     accent = accent,
                     modifier = Modifier.weight(1f),
                 ) { log(HydrationGoal.CUP_ML) }
                 LiquidLogTile(
                     label = uiString(R.string.l10n_hydration_screen_bottle_3b8ac6c7),
-                    icon = Icons.Filled.LocalDrink,
+                    icon = RexIcons.Droplet,
                     accent = accent,
                     modifier = Modifier.weight(1f),
                 ) { log(HydrationGoal.BOTTLE_ML) }
@@ -297,7 +288,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
         item {
             NoopButton(
                 text = uiString(R.string.l10n_hydration_screen_custom_amount_f7219236),
-                leadingIcon = Icons.Filled.Add,
+                leadingIcon = RexIcons.Add,
                 kind = NoopButtonKind.Secondary,
                 modifier = Modifier.fillMaxWidth(),
             ) { showCustom = true }
@@ -339,7 +330,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
-                                Icons.Filled.WaterDrop,
+                                RexIcons.Droplet,
                                 contentDescription = null,
                                 tint = accent,
                                 modifier = Modifier.size(18.dp),
@@ -387,7 +378,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
                             lastLoggedMl?.let { last ->
                                 NoopButton(
                                     text = uiString(R.string.l10n_hydration_screen_undo_last_last_ml_330befc5, last),
-                                    leadingIcon = Icons.AutoMirrored.Filled.Undo,
+                                    leadingIcon = Icons.AutoMirrored.Outlined.Undo,
                                     kind = NoopButtonKind.Secondary,
                                     modifier = Modifier.weight(1f),
                                 ) { remove(last) }
@@ -400,7 +391,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
                             if (manualMl > 0) {
                                 NoopButton(
                                     text = uiString(R.string.l10n_hydration_screen_clear_today_1be870ea),
-                                    leadingIcon = Icons.Filled.Delete,
+                                    leadingIcon = Icons.Outlined.Delete,
                                     kind = NoopButtonKind.Secondary,
                                     modifier = Modifier.weight(1f),
                                 ) { remove(manualMl) }
@@ -568,7 +559,7 @@ private fun CustomAmountDialog(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    Icons.Filled.WaterDrop,
+                    RexIcons.Droplet,
                     contentDescription = null,
                     tint = accent,
                     modifier = Modifier.size(20.dp),

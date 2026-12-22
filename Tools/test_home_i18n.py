@@ -251,15 +251,13 @@ class HomeLocalizationTest(unittest.TestCase):
         self.assertEqual([], findings, "Raw Android score-explainer copy:\n" + _format_findings(findings))
 
     def test_android_home_score_labels_and_empty_states_fit_localized_copy(self) -> None:
-        source = (ROOT / "android/app/src/main/java/com/noop/ui/TodayScreen.kt").read_text(encoding="utf-8")
-        self.assertIn("text = domainLabel.uppercase()", source)
-        self.assertIn(".padding(horizontal = Metrics.space16)", source)
-        self.assertIn("minScale = 0.7f", source)
-        self.assertIn("private fun RingNoData(diameter: Dp)", source)
-        self.assertIn("maxLines = 2", source)
-        self.assertIn("overflow = TextOverflow.Clip", source)
-        self.assertNotIn("Text(domainLabel.uppercase()", source)
-        self.assertNotIn("private fun RingNoData()", source)
+        source = (ROOT / "android/app/src/main/java/com/noop/ui/TodayHero.kt").read_text(encoding="utf-8")
+        # Labels keep the case of the translation, and a long one ends in an ellipsis on one line.
+        self.assertNotIn(".uppercase()", source)
+        self.assertIn("overflow = TextOverflow.Ellipsis", source)
+        # The empty state comes from resources and may wrap; tiles stack when two do not fit.
+        self.assertIn("uiString(R.string.today_no_data)", source)
+        self.assertIn("156.dp", source)
 
     def test_android_section_header_trailing_copy_does_not_squeeze_title(self) -> None:
         source = (ROOT / "android/app/src/main/java/com/noop/ui/Components.kt").read_text(encoding="utf-8")
@@ -391,7 +389,7 @@ class HomeLocalizationTest(unittest.TestCase):
                 "l10n_today_screen_no_new_nights_from_your_strap_for_stale_days_8863bcfe":
                     "你的手环已有 %1$d 天没有记录到新的夜间数据。请检查它是否已连接并正在保存数据。",
             },
-            "pt-rPT": {"l10n_today_screen_synthesis_876bc749": "SÍNTESE"},
+            "pt-rPT": {"l10n_today_screen_synthesis_876bc749": "Síntese"},
             "es": {"l10n_today_screen_unitformatter_effortdisplay_strain_effortscale_effort_53dbd951": "%1$s Esfuerzo"},
         }
         mismatches = {}
