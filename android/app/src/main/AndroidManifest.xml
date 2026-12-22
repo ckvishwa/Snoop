@@ -173,8 +173,8 @@
           point is split into two <activity-alias> elements below (.IconDefault / .IconNavy), each
           carrying the LAUNCHER filter and a different launcher icon. Settings → "App Icon" enables
           exactly one alias at runtime via PackageManager.setComponentEnabledSetting, which is what
-          lets the user swap the machined-titanium and blued-titanium icons without a reinstall. The
-          activity stays exported so the enabled alias can target it. (#v3-titanium-gold)
+          lets the user swap the dark and light icons without a reinstall. The
+          activity stays exported so the enabled alias can target it.
         -->
         <activity
             android:name="com.noop.ui.MainActivity"
@@ -195,8 +195,8 @@
 
         <!--
           Launcher icon aliases. Exactly one is ever enabled (see SettingsScreen "App Icon"):
-            .IconDefault — machined-titanium icon (@mipmap/ic_launcher), enabled by default.
-            .IconNavy    — blued/dark-blue titanium icon (@mipmap/ic_launcher_navy), disabled.
+            .IconDefault — dark icon (@mipmap/ic_launcher), enabled by default.
+            .IconNavy    — light icon (@mipmap/ic_launcher_navy), disabled.
           Both target MainActivity and carry the MAIN/LAUNCHER filter, so whichever is enabled is the
           one home-screen entry point. Toggling them is what re-paints the launcher icon at runtime.
         -->
@@ -254,7 +254,7 @@
              gated by the Notifications-screen settings. Does nothing until access is granted + enabled. -->
         <service
             android:name="com.noop.notif.NoopNotificationListener"
-            android:label="NOOP wrist alerts"
+            android:label="REX wrist alerts"
             android:exported="false"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
@@ -324,7 +324,7 @@
         <receiver
             android:name="com.noop.widget.CoachBriefWidgetReceiver"
             android:exported="true"
-            android:label="Coach Brief">
+            android:label="Coach brief">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

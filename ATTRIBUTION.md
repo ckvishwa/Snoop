@@ -95,6 +95,13 @@ own Charge/Rest, and **never** reads or displays Oura's encrypted readiness or s
 documented Oura file-import lane (`Packages/StrandImport/Sources/StrandImport/OuraExportParser.swift`)
 remains available as a fallback.
 
+## Android interface fonts and icons
+The Android app ships these unmodified font files and icon paths. Their licence texts are bundled in the
+app under `android/app/src/main/assets/licenses/`.
+- **Geist** (`vercel/geist-font`): interface typeface, SIL Open Font License 1.1.
+- **IBM Plex Mono** (`IBM/plex`): numerals in charts and logs, SIL Open Font License 1.1.
+- **Tabler Icons** (`tabler/tabler-icons`): outline icons redrawn as Compose vectors in `RexIcons.kt`, MIT.
+
 ## Other
 - **GRDB.swift** (`groue/GRDB.swift`) — SQLite persistence (via Swift Package Manager).
 - **MarkdownUI** (`gonzalezreal/swift-markdown-ui`) — renders the AI Coach's Markdown
